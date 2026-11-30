@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎄 Listes de Noël</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="neige" aria-hidden="true"></div>
+
+  <header>
+    <h1>🎄 Listes de Noël 🎁</h1>
+    <nav id="nav"></nav>
+  </header>
+
+  <main>
+    <h2 id="titre"></h2>
+    <p id="info" class="info"></p>
+    <div id="cadeaux" class="grille"></div>
+  </main>
+
+  <dialog id="modal">
+    <form method="dialog" id="form-resa">
+      <h3>Réserver « <span id="modal-cadeau"></span> »</h3>
+      <label for="prenom">Ton prénom</label>
+      <input id="prenom" maxlength="30" required autocomplete="given-name">
+      <div class="actions">
+        <button type="button" id="annuler" class="secondaire">Annuler</button>
+        <button type="submit" class="principal">Je réserve 🎅</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>Fait avec ❤️ et un peu de CI</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

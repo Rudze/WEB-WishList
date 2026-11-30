@@ -1,0 +1,51 @@
+variables:
+  YQ_VERSION: v4.44.3
+
+.yq: &yq
+  - apk add --no-cache git jq wget
+  - wget -qO /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
+  - chmod +x /usr/local/bin/yq
+
+# Lancé par le bouton "Je réserve" du site (pipeline trigger)
+reserve:
+  image: alpine:3.20
+  resource_group: reservations
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+  script:
+    - *yq
+    # Validation stricte des entrées
+    - echo "$GIFT_LISTE" | grep -qE '^[A-Za-z0-9_-]{1,30}$' || { echo "liste invalide"; exit 1; }
+    - echo "$GIFT_INDEX" | grep -qE '^[0-9]{1,3}$' || { echo "index invalide"; exit 1; }
+    - '[ -n "$GIFT_NOM" ] && [ ${#GIFT_NOM} -le 60 ] || { echo "nom invalide"; exit 1; }'
+    - printf '%s' "$GIFT_NOM" | grep -q '[[:cntrl:]]' && { echo "nom invalide"; exit 1; } || true
+    - git fetch origin main && git checkout -B main origin/main
+    - F="listes/${GIFT_LISTE}.yml"
+    - '[ -f "$F" ] || { echo "$F introuvable"; exit 1; }'
+    - ETAT=$(yq 'env(GIFT_INDEX) as $i | .[$i].reserve' "$F")
+    - '[ "$ETAT" = "false" ] || { echo "déjà réservé ou inexistant ($ETAT)"; exit 0; }'
+    - yq -i 'env(GIFT_INDEX) as $i | .[$i].reserve = true | .[$i].reserve_par = strenv(GIFT_NOM)' "$F"
+    - git -c user.name=ci-bot -c user.email=ci@bot commit -am "chore: reservation ${GIFT_LISTE} #${GIFT_INDEX}"
+    - git push "https://oauth2:${PROJECT_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git" main
+
+# Build et publication du site
+pages:
+  image: alpine:3.20
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "trigger"
+  script:
+    - *yq
+    - mkdir -p public/listes
+    - cp -r site/* public/
+    - '[ -d images ] && cp -r images public/ || true'
+    - |
+      for f in listes/*.yml; do
+        [ -e "$f" ] || continue
+        n=$(basename "$f" .yml)
+        yq -o=json '. // []' "$f" > "public/listes/$n.json"
+      done
+    - ls public/listes/*.json 2>/dev/null | xargs -r -n1 basename | sed 's/\.json$//' | jq -R . | jq -s . > /tmp/index.json
+    - mv /tmp/index.json public/listes/index.json
+    - cat public/listes/index.json
+  artifacts:
+    paths: [public]
