@@ -1,9 +1,8 @@
 - nom: Casque Sony WH-1000XM5
   lien: https://www.amazon.fr/
   image: images/rudy/casque.jpg
-  reserve: false
-  reserve_par: ""
-
+  reserve: true
+  reserve_par: "test"
 - nom: Ceinture de force 10 mm
   lien: https://www.example.com/
   image: images/rudy/ceinture.jpg
