@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/Rudze/WEB-WishList/compare/v1.1.0...v1.1.1) (2026-11-30)
+
+### Bug Fixes
+
+* images déposées depuis la page, titres 2 et 3 et nouveau thème ([8c3d2b8](https://github.com/Rudze/WEB-WishList/commit/8c3d2b89a790a30a92865c2be09835bcca4ff369))
+* modification des cadeaux depuis la page (crayon) ([e54d452](https://github.com/Rudze/WEB-WishList/commit/e54d452ddfb80855dc87ea36ea74d13de651a2be))
+
 ## [1.1.0](https://github.com/Rudze/WEB-WishList/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 ### Features
