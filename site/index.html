@@ -10,21 +10,50 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="neige" aria-hidden="true"></div>
+  <div class="bg-fx" id="bg-fx" aria-hidden="true">
+    <span class="bg-blob bg-blob-1"></span>
+    <span class="bg-blob bg-blob-2"></span>
+    <span class="bg-blob bg-blob-3"></span>
+    <div class="bg-dots"></div>
+    <div class="bg-dots bg-dots-lit"></div>
+  </div>
 
-  <header>
-    <h1>🎄 Listes de Noël 🎁</h1>
-    <nav id="nav"></nav>
-  </header>
+  <div class="page">
 
-  <main>
-    <h2 id="titre"></h2>
-    <p id="info" class="info"></p>
-    <div id="barre-admin" class="barre-admin" hidden>
-      <button type="button" id="btn-ajouter" class="principal">➕ Ajouter un cadeau</button>
-    </div>
-    <div id="cadeaux" class="grille"></div>
-  </main>
+    <!-- Barre de gauche : navigation entre les personnes -->
+    <aside class="sidebar">
+      <div class="sidebar-info">
+        <figure class="avatar-box" aria-hidden="true">🎄</figure>
+        <div class="info-content">
+          <h1 class="nom-site">Listes de Noël</h1>
+          <p class="pastille">🎁 Wishlist</p>
+        </div>
+      </div>
+
+      <div class="separator"></div>
+
+      <p class="titre-section">Les listes</p>
+      <nav id="nav" class="personnes"></nav>
+
+      <div class="separator"></div>
+
+      <p class="sidebar-bas">
+        Fait avec ❤️ et un peu de CI<br>
+        <a href="#" id="lien-admin">🔑 Gérer</a>
+      </p>
+    </aside>
+
+    <!-- Grand bloc : la liste des cadeaux -->
+    <main class="contenu">
+      <h2 id="titre"></h2>
+      <p id="info" class="info"></p>
+      <div id="barre-admin" class="barre-admin" hidden>
+        <button type="button" id="btn-ajouter" class="principal">➕ Ajouter un cadeau</button>
+      </div>
+      <div id="cadeaux" class="grille"></div>
+    </main>
+
+  </div>
 
   <!-- Réservation anonyme : simple confirmation -->
   <dialog id="modal">
@@ -83,10 +112,6 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <footer>
-    Fait avec ❤️ et un peu de CI ·
-    <a href="#" id="lien-admin">🔑 Gérer</a>
-  </footer>
 
   <script src="app.js"></script>
 </body>

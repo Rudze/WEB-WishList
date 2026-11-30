@@ -52,7 +52,7 @@ function toast(msg, erreur = false) {
 
 // ----- Affichage -----
 async function init() {
-  neige()
+  fondAnime()
   try {
     listes = await charger('listes/index.json')
   } catch {
@@ -60,9 +60,17 @@ async function init() {
     return
   }
 
-  $('#nav').innerHTML = listes
-    .map((n) => `<a href="#${encodeURIComponent(n)}" data-nom="${n}">${joli(n)}</a>`)
-    .join('')
+  const nav = $('#nav')
+  for (const n of listes) {
+    const a = document.createElement('a')
+    a.className = 'personne'
+    a.href = '#' + encodeURIComponent(n)
+    a.dataset.nom = n
+    a.innerHTML = '<span class="icon-box"></span><span class="personne-info"><span class="personne-titre">Liste de</span><span class="personne-nom"></span></span>'
+    a.querySelector('.icon-box').textContent = n.charAt(0).toUpperCase()
+    a.querySelector('.personne-nom').textContent = joli(n)
+    nav.appendChild(a)
+  }
 
   window.addEventListener('hashchange', afficherDepuisHash)
   afficherDepuisHash()
@@ -445,20 +453,22 @@ async function supprimer(c, index) {
   afficherListe(listeCourante)
 }
 
-function neige() {
-  const zone = $('#neige')
-  for (let i = 0; i < 40; i++) {
-    const f = document.createElement('span')
-    f.className = 'flocon'
-    f.textContent = Math.random() > .5 ? '❄' : '•'
-    f.style.left = Math.random() * 100 + 'vw'
-    f.style.fontSize = (Math.random() * 14 + 8) + 'px'
-    f.style.opacity = Math.random() * .25 + .1
-    f.style.animationDuration = (Math.random() * 10 + 8) + 's'
-    f.style.animationDelay = (-Math.random() * 18) + 's'
-    f.style.setProperty('--derive', (Math.random() * 80 - 40) + 'px')
-    zone.appendChild(f)
-  }
+// Grille de points éclairée autour du curseur (comme le portfolio)
+function fondAnime() {
+  const fx = $('#bg-fx')
+  if (!fx || !matchMedia('(pointer: fine)').matches) return
+  let frame = 0
+  addEventListener('pointermove', (e) => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      fx.style.setProperty('--mx', e.clientX + 'px')
+      fx.style.setProperty('--my', e.clientY + 'px')
+    })
+  }, { passive: true })
+  document.addEventListener('pointerleave', () => {
+    fx.style.setProperty('--mx', '-999px')
+    fx.style.setProperty('--my', '-999px')
+  })
 }
 
 majLienAdmin()
