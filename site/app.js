@@ -270,7 +270,7 @@ $('#lien-admin').onclick = (e) => {
   e.preventDefault()
   if (motDePasse) {
     deconnecter()
-    toast('Mode gestion désactivé')
+    toast('👋 Déconnecté')
     return
   }
   $('#mdp').value = ''
@@ -290,12 +290,14 @@ $('#form-connexion').onsubmit = async (e) => {
   sessionStorage.setItem(MDP_KEY, mdp)
   $('#modal-connexion').close()
   majLienAdmin()
-  toast('🔓 Mode gestion activé')
+  toast('🔓 Connecté : tu peux ajouter, modifier et supprimer')
   afficherListe(listeCourante)
 }
 
 function majLienAdmin() {
-  $('#lien-admin').textContent = motDePasse ? '🔒 Quitter la gestion' : '🔑 Gérer'
+  const btn = $('#lien-admin')
+  btn.textContent = motDePasse ? '🔒 Se déconnecter' : '🔑 Se connecter'
+  btn.classList.toggle('connecte', !!motDePasse)
 }
 
 function deconnecter() {

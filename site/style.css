@@ -23,6 +23,8 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+[hidden] { display: none !important; }
+
 ::selection { background: var(--rouge); color: #fff; }
 
 body {
@@ -158,6 +160,11 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.btn-connexion { margin-top: 14px; }
+/* une fois connecté, le bouton passe en vert sapin */
+.btn-connexion.connecte { background: var(--sapin-fonce); }
+.btn-connexion.connecte::before { background: linear-gradient(to bottom right, hsl(145, 45%, 42%) 0%, var(--sapin) 100%); }
 
 .sidebar-bas { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .sidebar-bas a { color: var(--texte-2); transition: color var(--transition); }
