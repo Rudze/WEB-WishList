@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/Rudze/WEB-WishList/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+### Features
+
+* réservation anonyme et gestion des cadeaux depuis la page web ([8c73a9a](https://github.com/Rudze/WEB-WishList/commit/8c73a9af0a85dd34f8441b190e93c022c4325a25))
+
 ## 1.0.0 (2026-11-30)
 
 ### Features
