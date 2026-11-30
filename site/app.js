@@ -228,8 +228,52 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
 
   corps.appendChild(bas)
   div.append(img, corps)
+
+  // Clic sur la carte (hors boutons et liens) : on l'ouvre en grand
+  const reserver = bas.querySelector('button') ? () => ouvrirResa(c, index) : null
+  const ouvrir = () => ouvrirDetail(c, img.src, bas.querySelector('.badge'), reserver)
+  div.tabIndex = 0
+  div.setAttribute('role', 'button')
+  div.setAttribute('aria-label', `Voir « ${c.nom} » en grand`)
+  div.onclick = (e) => { if (!e.target.closest('button, a')) ouvrir() }
+  div.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === div) { e.preventDefault(); ouvrir() } }
   return div
 }
+
+// ----- Vue détaillée d'un cadeau -----
+function ouvrirDetail(c, imageSrc, badge, reserver) {
+  $('#detail-img').src = imageSrc
+  $('#detail-img').alt = c.nom
+  $('#detail-titre').textContent = c.nom
+  for (const k of ['titre2', 'titre3']) {
+    const el = $(`#detail-${k}`)
+    el.textContent = c[k] || ''
+    el.hidden = !c[k]
+  }
+  const lien = $('#detail-lien')
+  lien.hidden = !c.lien
+  if (c.lien) lien.href = c.lien
+
+  const bas = $('#detail-bas')
+  bas.innerHTML = ''
+  if (reserver) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'principal'
+    btn.textContent = 'Je réserve 🎁'
+    btn.onclick = () => { $('#modal-detail').close(); reserver() }
+    bas.appendChild(btn)
+  } else if (badge) {
+    bas.appendChild(badge.cloneNode(true))
+  }
+  $('#modal-detail').showModal()
+}
+
+$('#fermer-detail').onclick = () => $('#modal-detail').close()
+// clic sur le fond assombri : ferme la vue détaillée
+$('#modal-detail').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close()
+})
 
 // ----- Fermeture des modales -----
 document.querySelectorAll('[data-fermer]').forEach((b) => {
