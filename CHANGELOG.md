@@ -1,3 +1,9 @@
+## [1.1.6](https://github.com/Rudze/WEB-WishList/compare/v1.1.5...v1.1.6) (2026-11-30)
+
+### Bug Fixes
+
+* version téléphone optimisée et vue détaillée d'un cadeau en grand ([8a87a03](https://github.com/Rudze/WEB-WishList/commit/8a87a0302cbef338aa103af1251d8565ce5d29aa))
+
 ## [1.1.5](https://github.com/Rudze/WEB-WishList/compare/v1.1.4...v1.1.5) (2026-11-30)
 
 ### Bug Fixes
