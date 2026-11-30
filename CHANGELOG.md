@@ -1,3 +1,9 @@
+## [1.1.5](https://github.com/Rudze/WEB-WishList/compare/v1.1.4...v1.1.5) (2026-11-30)
+
+### Bug Fixes
+
+* README basé sur le template, bannière et .gitignore ([2c4c766](https://github.com/Rudze/WEB-WishList/commit/2c4c7668b31079da41b8408cc44555cc2f695c81))
+
 ## [1.1.4](https://github.com/Rudze/WEB-WishList/compare/v1.1.3...v1.1.4) (2026-11-30)
 
 ### Bug Fixes
