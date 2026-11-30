@@ -55,7 +55,7 @@
   <!-- Ajout d'un cadeau -->
   <dialog id="modal-ajout">
     <form method="dialog" id="form-ajout">
-      <h3>➕ Ajouter à la liste de <span id="ajout-liste"></span></h3>
+      <h3 id="titre-form">➕ Ajouter un cadeau</h3>
       <label for="ajout-nom">Titre 1 · nom du cadeau</label>
       <input id="ajout-nom" maxlength="100" required placeholder="Casque Sony WH-1000XM5">
       <label for="ajout-titre2">Titre 2 (optionnel)</label>
@@ -76,7 +76,7 @@
 
       <div class="actions">
         <button type="button" class="secondaire" data-fermer>Annuler</button>
-        <button type="submit" class="principal">Ajouter 🎁</button>
+        <button type="submit" id="bouton-form" class="principal">Ajouter 🎁</button>
       </div>
     </form>
   </dialog>

@@ -9,6 +9,7 @@
 //   { action: 'reserver',  liste, index }                               (public, anonyme)
 //   { action: 'connexion', motDePasse }                                 (vérifie le mot de passe)
 //   { action: 'ajouter',   motDePasse, liste, nom, titre2?, titre3?, lien?, image? (URL), imageData? (JPEG base64) }
+//   { action: 'modifier',  motDePasse, liste, index, ancienNom, nom, titre2?, titre3?, lien?, image? (URL ou images/<liste>/…), imageData? }
 //   { action: 'supprimer', motDePasse, liste, index, nom }
 
 const LISTE = /^[A-Za-z0-9_-]{1,30}$/
@@ -20,6 +21,7 @@ const MAX_IMAGE = 3_000_000   // ~2,2 Mo une fois décodée
 
 const texte = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !CTRL.test(v)
 const optionnel = (v, re) => v === undefined || v === '' || (typeof v === 'string' && re.test(v))
+const IMAGE_LOCALE = (liste) => new RegExp(`^images/${liste}/[A-Za-z0-9_-]{1,80}\\.(jpg|jpeg|png|webp|gif)$`)
 const texteOpt = (v, max) => v === undefined || v === '' || texte(v, max)
 
 const gh = (env, chemin, corps, method = 'POST') => fetch(`https://api.github.com/repos/${env.REPO}/${chemin}`, {
@@ -78,9 +80,13 @@ export default {
 
       if (!LISTE.test(b.liste ?? '') || !texte(b.nom, 100)) return rep('Requête invalide', 400)
 
-      if (action === 'ajouter') {
-        if (!optionnel(b.lien, URL_OK) || !optionnel(b.image, URL_OK) ||
+      if (action === 'ajouter' || action === 'modifier') {
+        const imageOk = (v) => optionnel(v, URL_OK) || (action === 'modifier' && IMAGE_LOCALE(b.liste).test(v))
+        if (!optionnel(b.lien, URL_OK) || !imageOk(b.image) ||
             !texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Requête invalide', 400)
+        if (action === 'modifier' && (!INDEX.test(String(b.index ?? '')) || !texte(b.ancienNom, 100))) {
+          return rep('Requête invalide', 400)
+        }
 
         let image = b.image || ''
         if (b.imageData) {
@@ -102,10 +108,11 @@ export default {
 
         workflow = 'cadeau.yml'
         inputs = {
-          action: 'ajouter', liste: b.liste, index: '', nom: b.nom.trim(),
+          action, liste: b.liste, nom: b.nom.trim(),
           titre2: (b.titre2 || '').trim(), titre3: (b.titre3 || '').trim(),
           lien: b.lien || '', image,
         }
+        if (action === 'modifier') Object.assign(inputs, { index: String(b.index), ancien_nom: b.ancienNom })
       } else if (action === 'supprimer') {
         if (!INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
         workflow = 'cadeau.yml'

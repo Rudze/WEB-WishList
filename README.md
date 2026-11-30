@@ -18,7 +18,7 @@ Les cadeaux sont repérés par leur position dans le fichier.
 ## Fonctionnement
 
 - **Réserver** (tout le monde) : le bouton « Je réserve » demande une simple confirmation. La réservation est anonyme : seul « Déjà réservé » s'affiche.
-- **Ajouter / supprimer** (admin) : le lien « 🔑 Gérer » en bas de page demande le mot de passe. Une fois connecté, un bouton « Ajouter un cadeau » et une corbeille sur chaque carte apparaissent. Un cadeau a jusqu'à trois titres de tailles différentes. L'image peut être une URL ou un fichier déposé depuis l'ordinateur : il est redimensionné et compressé en JPEG dans le navigateur, puis le Worker le commit dans `images/<liste>/`. Il est supprimé avec le cadeau.
+- **Ajouter / supprimer** (admin) : le lien « 🔑 Gérer » en bas de page demande le mot de passe. Une fois connecté, un bouton « Ajouter un cadeau » apparaît, et chaque carte a un crayon ✏️ (modifier) et une corbeille 🗑 (supprimer). La modification garde l’état de réservation. Un cadeau a jusqu'à trois titres de tailles différentes. L'image peut être une URL ou un fichier déposé depuis l'ordinateur : il est redimensionné et compressé en JPEG dans le navigateur, puis le Worker le commit dans `images/<liste>/`. Il est supprimé avec le cadeau.
 
 Le site appelle un Worker Cloudflare qui garde le token GitHub (et vérifie le mot de passe admin), puis lance le workflow `reserve` ou `cadeau`. Ceux-ci modifient le YAML, commitent et redéploient le site. Il faut compter une à deux minutes avant que les autres voient le changement.
 

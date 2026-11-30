@@ -255,11 +255,15 @@ dialog .actions > * { flex: 1; }
 .barre-admin { margin: 0 0 1.5rem; }
 .barre-admin .principal { width: auto; display: inline-flex; }
 
-.supprimer {
+.outils {
   position: absolute;
   top: 20px;
   right: 20px;
   z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.outils button {
   padding: .4rem .55rem;
   border-radius: 10px;
   background: hsla(240, 1%, 17%, .8);
@@ -267,7 +271,7 @@ dialog .actions > * { flex: 1; }
   border: 1px solid var(--jet);
   transition: var(--transition);
 }
-.supprimer:hover { border-color: var(--accent); }
+.outils button:hover { border-color: var(--accent); }
 
 /* Message de confirmation */
 .toast {

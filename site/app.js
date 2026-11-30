@@ -14,11 +14,12 @@ let cadeauEnCours = null
 let motDePasse = sessionStorage.getItem(MDP_KEY)
 
 // ----- Stockage local des actions en attente -----
-// { resas: { "liste/i": true }, ajouts: { liste: [{nom,lien,image}] }, suppressions: { "liste/i": nom } }
+// { resas: { "liste/i": true }, ajouts: { liste: [{nom,…}] }, suppressions: { "liste/i": nom },
+//   modifs: { "liste/i": { ancienNom, ancienImage, nom, titre2, titre3, lien, image } } }
 function lireAttente() {
   let a
   try { a = JSON.parse(localStorage.getItem(ATTENTE_KEY)) } catch {}
-  return { resas: {}, ajouts: {}, suppressions: {}, ...a }
+  return { resas: {}, ajouts: {}, suppressions: {}, modifs: {}, ...a }
 }
 function ecrireAttente(a) {
   try { localStorage.setItem(ATTENTE_KEY, JSON.stringify(a)); return true } catch { return false }
@@ -104,6 +105,15 @@ async function afficherListe(nom) {
     const [l, i] = cle.split('/')
     if (l === nom && cadeaux[i]?.nom !== n) delete a.suppressions[cle]
   }
+  for (const [cle, m] of Object.entries(a.modifs)) {
+    const [l, i] = cle.split('/')
+    if (l !== nom) continue
+    const c = cadeaux[i]
+    const pareil = (k) => (c?.[k] || '') === (m[k] || '')
+    const imageFaite = m.image.startsWith('data:') ? (c?.image || '') !== m.ancienImage : pareil('image')
+    const appliquee = c && ['nom', 'titre2', 'titre3', 'lien'].every(pareil) && imageFaite
+    if (appliquee || c?.nom !== m.ancienNom) delete a.modifs[cle]
+  }
   if (a.ajouts[nom]) {
     a.ajouts[nom] = a.ajouts[nom].filter((x) => !cadeaux.some((c) => c.nom === x.nom))
     if (!a.ajouts[nom].length) delete a.ajouts[nom]
@@ -120,12 +130,15 @@ async function afficherListe(nom) {
   const grille = $('#cadeaux')
   cadeaux.forEach((c, i) => {
     if (a.suppressions[`${nom}/${i}`] === c.nom) return
-    grille.appendChild(carte(c, i, a.resas[`${nom}/${i}`]))
+    const m = a.modifs[`${nom}/${i}`]
+    grille.appendChild(m
+      ? carte({ ...c, ...m, image: m.image || c.image }, i, a.resas[`${nom}/${i}`], false, true)
+      : carte(c, i, a.resas[`${nom}/${i}`]))
   })
   ajouts.forEach((c) => grille.appendChild(carte(c, null, false, true)))
 }
 
-function carte(c, index, resaEnAttente, ajoutEnAttente = false) {
+function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente = false) {
   const div = document.createElement('div')
   div.className = 'carte' + (c.reserve || resaEnAttente ? ' reservee' : '')
 
@@ -173,6 +186,8 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false) {
 
   if (ajoutEnAttente) {
     badge('⏳ Ajout en cours…', true)
+  } else if (modifEnAttente) {
+    badge('⏳ Modification en cours…', true)
   } else if (c.reserve) {
     badge('✔ Déjà réservé')
   } else if (resaEnAttente) {
@@ -185,13 +200,22 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false) {
     bas.appendChild(btn)
   }
 
-  if (motDePasse && !ajoutEnAttente) {
+  if (motDePasse && !ajoutEnAttente && !modifEnAttente) {
+    const outils = document.createElement('div')
+    outils.className = 'outils'
+
+    const edit = document.createElement('button')
+    edit.title = 'Modifier ce cadeau'
+    edit.textContent = '✏️'
+    edit.onclick = () => ouvrirFormulaire(c, index)
+
     const del = document.createElement('button')
-    del.className = 'supprimer'
     del.title = 'Supprimer ce cadeau'
     del.textContent = '🗑'
     del.onclick = () => supprimer(c, index)
-    div.appendChild(del)
+
+    outils.append(edit, del)
+    div.appendChild(outils)
   }
 
   corps.appendChild(bas)
@@ -273,8 +297,11 @@ function deconnecter() {
   afficherListe(listeCourante)
 }
 
-// ----- Ajout -----
-let imageDeposee = null   // { base64, apercu } : image compressée en JPEG dans le navigateur
+// ----- Ajout / modification -----
+// { base64, apercu } : image compressée en JPEG dans le navigateur
+// { existante, apercu } : image déjà dans le repo (modification)
+let imageDeposee = null
+let edition = null        // null = ajout, sinon { index, ancienNom, ancienImage }
 
 // Redimensionne (1200 px max) et compresse en JPEG pour garder le repo léger
 async function compresser(fichier) {
@@ -335,13 +362,26 @@ $('#retirer-image').onclick = () => {
   majDepot()
 }
 
-$('#btn-ajouter').onclick = () => {
-  $('#ajout-liste').textContent = joli(listeCourante)
+function ouvrirFormulaire(c = null, index = null) {
+  edition = c ? { index, ancienNom: c.nom, ancienImage: c.image || '' } : null
   $('#form-ajout').reset()
+  $('#titre-form').textContent = c ? '✏️ Modifier le cadeau' : `➕ Ajouter à la liste de ${joli(listeCourante)}`
+  $('#bouton-form').textContent = c ? 'Enregistrer 💾' : 'Ajouter 🎁'
+
   imageDeposee = null
+  if (c) {
+    $('#ajout-nom').value = c.nom || ''
+    $('#ajout-titre2').value = c.titre2 || ''
+    $('#ajout-titre3').value = c.titre3 || ''
+    $('#ajout-lien').value = c.lien || ''
+    if (/^https?:\/\//.test(c.image || '')) $('#ajout-image').value = c.image
+    else if (c.image) imageDeposee = { existante: c.image, apercu: c.image }
+  }
   majDepot()
   $('#modal-ajout').showModal()
 }
+
+$('#btn-ajouter').onclick = () => ouvrirFormulaire()
 
 $('#form-ajout').onsubmit = async (e) => {
   e.preventDefault()
@@ -350,7 +390,7 @@ $('#form-ajout').onsubmit = async (e) => {
     titre2: $('#ajout-titre2').value.trim(),
     titre3: $('#ajout-titre3').value.trim(),
     lien: $('#ajout-lien').value.trim(),
-    image: imageDeposee ? '' : $('#ajout-image').value.trim(),
+    image: imageDeposee?.existante || (imageDeposee ? '' : $('#ajout-image').value.trim()),
   }
   if (!cadeau.nom) return
 
@@ -359,24 +399,32 @@ $('#form-ajout').onsubmit = async (e) => {
   let status
   try {
     status = await envoyer({
-      action: 'ajouter', motDePasse, liste: listeCourante, ...cadeau,
-      ...(imageDeposee && { imageData: imageDeposee.base64 }),
+      action: edition ? 'modifier' : 'ajouter', motDePasse, liste: listeCourante, ...cadeau,
+      ...(edition && { index: edition.index, ancienNom: edition.ancienNom }),
+      ...(imageDeposee?.base64 && { imageData: imageDeposee.base64 }),
     })
   } catch {}
   bouton.disabled = false
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); $('#modal-ajout').close(); deconnecter(); return }
-  if (status !== 200) { toast("L'ajout n'a pas pu être envoyé.", true); return }
+  if (status !== 200) { toast(edition ? "La modification n'a pas pu être envoyée." : "L'ajout n'a pas pu être envoyé.", true); return }
 
   const a = lireAttente()
-  ;(a.ajouts[listeCourante] ||= []).push({ ...cadeau, image: imageDeposee?.apercu || cadeau.image })
+  const enAttente = { ...cadeau, image: imageDeposee?.apercu || cadeau.image }
+  if (edition) {
+    a.modifs[`${listeCourante}/${edition.index}`] = { ...enAttente, ancienNom: edition.ancienNom, ancienImage: edition.ancienImage }
+  } else {
+    ;(a.ajouts[listeCourante] ||= []).push(enAttente)
+  }
   // si l'aperçu est trop lourd pour le stockage local, on le garde sans image
   if (!ecrireAttente(a)) {
-    a.ajouts[listeCourante].at(-1).image = ''
+    enAttente.image = ''
     ecrireAttente(a)
   }
 
   $('#modal-ajout').close()
-  toast('✅ Cadeau ajouté, il sera visible pour tous dans 1 à 2 minutes')
+  toast(edition
+    ? '✅ Cadeau modifié, visible pour tous dans 1 à 2 minutes'
+    : '✅ Cadeau ajouté, il sera visible pour tous dans 1 à 2 minutes')
   afficherListe(listeCourante)
 }
 
