@@ -1,6 +1,6 @@
-# Listes de Noël
+# WEB-WishList
 
-Site statique hébergé sur GitLab Pages. Chaque fichier du dossier listes donne une liste, et donc un onglet dans la barre de navigation (rudy.yml donne l'onglet Rudy). Les images vont dans le dossier images, ou peuvent être des URL complètes.
+Site de listes de Noël hébergé sur GitHub Pages. Chaque fichier du dossier listes donne une liste et un onglet dans la barre de navigation (rudy.yml donne l'onglet Rudy). Les images vont dans le dossier images, ou peuvent être des URL complètes.
 
 Format d'une liste :
 
@@ -12,20 +12,10 @@ Format d'une liste :
   reserve_par: ""
 ```
 
-Les cadeaux sont repérés par leur position dans le fichier. Évite de réordonner ou de supprimer des cadeaux une fois que la liste est partagée : ajoute les nouveaux à la fin.
-
-## Mise en place
-
-1. Crée le projet sur gitlab.com et pousse ces fichiers sur main.
-2. Settings > CI/CD > Pipeline trigger tokens : crée un token.
-3. Settings > Access tokens : crée un Project Access Token, rôle Maintainer, scopes api et write_repository.
-4. Settings > CI/CD > Variables : ajoute PROJECT_TOKEN (masquée) avec la valeur de ce token.
-5. Toujours dans les variables CI/CD, vérifie que les variables de pipeline sont autorisées (rôle minimum Maintainer ou Developer). Sinon, les variables envoyées par le site sont refusées.
-6. Dans site/app.js, renseigne PROJECT_ID (Settings > General) et TRIGGER_TOKEN.
-7. Pousse. Le site est publié sur l'URL indiquée dans Deploy > Pages.
+Les cadeaux sont repérés par leur position dans le fichier. Une fois la liste partagée, ajoute les nouveaux cadeaux à la fin et évite d'en déplacer ou d'en supprimer.
 
 ## Fonctionnement
 
-Quand quelqu'un clique sur « Je réserve », le site lance un pipeline avec la liste, la position du cadeau et le prénom. Le job reserve met à jour le YAML et pousse le commit, ce qui relance le job pages. Il faut compter une à deux minutes avant que tout le monde voie la réservation. En attendant, la personne qui a réservé voit « Réservation en cours ».
+Le bouton « Je réserve » envoie la liste, la position du cadeau et le prénom au Worker Cloudflare. Le Worker garde le token GitHub et lance le workflow reserve, qui met à jour le YAML, commit et redéploie le site. Il faut compter une à deux minutes avant que les autres voient la réservation.
 
-Pour ne pas voir qui a réservé quoi sur le site, passe AFFICHER_QUI_A_RESERVE à false dans app.js. Le nom reste quand même dans le YAML et dans l'historique Git.
+Le code du Worker est dans le dossier worker. Il se colle dans le dashboard Cloudflare et n'est pas déployé par GitHub.

@@ -1,10 +1,8 @@
 // ===== Config =====
-const PROJECT_ID = '<ID_DU_PROJET>'        // Settings > General
-const TRIGGER_TOKEN = '<TRIGGER_TOKEN>'    // Settings > CI/CD > Pipeline trigger tokens
+const WORKER_URL = 'https://wishlist.rudy-david.workers.dev'  // URL de ton Worker Cloudflare
 const AFFICHER_QUI_A_RESERVE = true        // false = on affiche juste "Réservé"
 // ==================
 
-const TRIGGER_URL = `https://gitlab.com/api/v4/projects/${PROJECT_ID}/trigger/pipeline`
 const ATTENTE_KEY = 'resas-en-attente'
 
 const $ = (s) => document.querySelector(s)
@@ -156,16 +154,13 @@ $('#form-resa').onsubmit = async (e) => {
   const prenom = $('#prenom').value.trim().slice(0, 30)
   if (!prenom || !cadeauEnCours) return
 
-  const fd = new FormData()
-  fd.append('token', TRIGGER_TOKEN)
-  fd.append('ref', 'main')
-  fd.append('variables[GIFT_LISTE]', listeCourante)
-  fd.append('variables[GIFT_INDEX]', String(cadeauEnCours.index))
-  fd.append('variables[GIFT_NOM]', prenom)
-
   try {
-    // no-cors : la requête part quand même, on ne peut juste pas lire la réponse
-    await fetch(TRIGGER_URL, { method: 'POST', mode: 'no-cors', body: fd })
+    const r = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ liste: listeCourante, index: cadeauEnCours.index, nom: prenom }),
+    })
+    if (!r.ok) throw new Error(r.status)
   } catch {
     alert("La réservation n'a pas pu être envoyée, réessaie dans un instant.")
     return

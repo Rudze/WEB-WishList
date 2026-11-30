@@ -1,0 +1,52 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # important quand appelé après une réservation : on veut le dernier commit
+
+      - name: Build du site
+        run: |
+          mkdir -p public/listes
+          cp -r site/* public/
+          [ -d images ] && cp -r images public/ || true
+          for f in listes/*.yml; do
+            [ -e "$f" ] || continue
+            n=$(basename "$f" .yml)
+            yq -o=json '. // []' "$f" > "public/listes/$n.json"
+          done
+          ls public/listes/*.json 2>/dev/null | xargs -r -n1 basename | sed 's/\.json$//' | jq -R . | jq -s . > /tmp/index.json
+          mv /tmp/index.json public/listes/index.json
+          cat public/listes/index.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

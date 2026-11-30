@@ -1,0 +1,69 @@
+name: reserve
+
+on:
+  workflow_dispatch:
+    inputs:
+      liste:
+        required: true
+        type: string
+      index:
+        required: true
+        type: string
+      nom:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: reservations
+  cancel-in-progress: false
+
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.resa.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: resa
+        name: Réserver le cadeau
+        env:
+          GIFT_LISTE: ${{ inputs.liste }}
+          GIFT_INDEX: ${{ inputs.index }}
+          GIFT_NOM: ${{ inputs.nom }}
+        run: |
+          set -e
+          echo "$GIFT_LISTE" | grep -qE '^[A-Za-z0-9_-]{1,30}$' || { echo "liste invalide"; exit 1; }
+          echo "$GIFT_INDEX" | grep -qE '^[0-9]{1,3}$' || { echo "index invalide"; exit 1; }
+          [ -n "$GIFT_NOM" ] && [ ${#GIFT_NOM} -le 60 ] || { echo "nom invalide"; exit 1; }
+          if printf '%s' "$GIFT_NOM" | grep -q '[[:cntrl:]]'; then echo "nom invalide"; exit 1; fi
+
+          F="listes/${GIFT_LISTE}.yml"
+          [ -f "$F" ] || { echo "$F introuvable"; exit 1; }
+
+          ETAT=$(yq 'env(GIFT_INDEX) as $i | .[$i].reserve' "$F")
+          if [ "$ETAT" != "false" ]; then
+            echo "déjà réservé ou inexistant ($ETAT)"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          yq -i 'env(GIFT_INDEX) as $i | .[$i].reserve = true | .[$i].reserve_par = strenv(GIFT_NOM)' "$F"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: reservation ${GIFT_LISTE} #${GIFT_INDEX}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # Un push fait avec le GITHUB_TOKEN ne relance pas les autres workflows,
+  # donc on appelle le déploiement directement.
+  deploy:
+    needs: reserve
+    if: needs.reserve.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
