@@ -1,3 +1,9 @@
+## [1.1.4](https://github.com/Rudze/WEB-WishList/compare/v1.1.3...v1.1.4) (2026-11-30)
+
+### Bug Fixes
+
+* bouton « Se connecter » sous les personnes, outils visibles seulement une fois connecté ([8367279](https://github.com/Rudze/WEB-WishList/commit/8367279cf88ec3bf94c26f22227eac7e47455dd6))
+
 ## [1.1.3](https://github.com/Rudze/WEB-WishList/compare/v1.1.2...v1.1.3) (2026-11-30)
 
 ### Bug Fixes
