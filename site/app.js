@@ -52,7 +52,7 @@ function toast(msg, erreur = false) {
 
 // ----- Affichage -----
 async function init() {
-  fondAnime()
+  neige()
   try {
     listes = await charger('listes/index.json')
   } catch {
@@ -453,22 +453,22 @@ async function supprimer(c, index) {
   afficherListe(listeCourante)
 }
 
-// Grille de points éclairée autour du curseur (comme le portfolio)
-function fondAnime() {
-  const fx = $('#bg-fx')
-  if (!fx || !matchMedia('(pointer: fine)').matches) return
-  let frame = 0
-  addEventListener('pointermove', (e) => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      fx.style.setProperty('--mx', e.clientX + 'px')
-      fx.style.setProperty('--my', e.clientY + 'px')
-    })
-  }, { passive: true })
-  document.addEventListener('pointerleave', () => {
-    fx.style.setProperty('--mx', '-999px')
-    fx.style.setProperty('--my', '-999px')
-  })
+// Neige qui tombe
+function neige() {
+  const zone = $('#decor')
+  const n = matchMedia('(max-width: 600px)').matches ? 35 : 70
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('span')
+    f.className = 'flocon'
+    f.textContent = Math.random() > .4 ? '❄' : '•'
+    f.style.left = Math.random() * 100 + 'vw'
+    f.style.fontSize = (Math.random() * 14 + 8) + 'px'
+    f.style.opacity = Math.random() * .5 + .5
+    f.style.animationDuration = (Math.random() * 10 + 8) + 's'
+    f.style.animationDelay = (-Math.random() * 18) + 's'
+    f.style.setProperty('--derive', (Math.random() * 80 - 40) + 'px')
+    zone.appendChild(f)
+  }
 }
 
 majLienAdmin()
