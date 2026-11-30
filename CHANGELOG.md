@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/Rudze/WEB-WishList/compare/v1.1.2...v1.1.3) (2026-11-30)
+
+### Bug Fixes
+
+* thème de Noël (fond vert, neige, boules et pommes de pin) et message du pied de page ([30646d0](https://github.com/Rudze/WEB-WishList/commit/30646d0466d2dd7501a4021bcc0b47b19143668b))
+
 ## [1.1.2](https://github.com/Rudze/WEB-WishList/compare/v1.1.1...v1.1.2) (2026-11-30)
 
 ### Bug Fixes
