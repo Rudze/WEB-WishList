@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/Rudze/WEB-WishList/compare/v1.1.1...v1.1.2) (2026-11-30)
+
+### Bug Fixes
+
+* mise en page façon portfolio (sidebar des listes + bloc cadeaux) ([64fc2fa](https://github.com/Rudze/WEB-WishList/commit/64fc2fa7b3ebd0abf8c61e9650cf23cbe6798ae6))
+
 ## [1.1.1](https://github.com/Rudze/WEB-WishList/compare/v1.1.0...v1.1.1) (2026-11-30)
 
 ### Bug Fixes
