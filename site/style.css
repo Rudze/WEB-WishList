@@ -191,3 +191,42 @@ footer {
   to { transform: translateY(105vh) translateX(var(--derive)); }
 }
 @media (prefers-reduced-motion: reduce) { #neige { display: none; } }
+
+/* Formulaires */
+dialog form label { margin-top: .8rem; }
+dialog form label:first-of-type { margin-top: 0; }
+.erreur { color: var(--rouge); font-weight: 600; margin: .6rem 0 0; }
+
+/* Administration */
+.barre-admin { display: flex; justify-content: center; margin: 0 0 1.5rem; }
+.barre-admin .principal { width: auto; }
+.carte { position: relative; }
+.supprimer {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  background: rgba(255,255,255,.9);
+  padding: .35rem .55rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+.supprimer:hover { background: #fff; }
+
+footer a { color: inherit; }
+
+/* Message de confirmation */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  background: var(--creme);
+  color: var(--texte);
+  border-left: 6px solid var(--vert-clair);
+  padding: .9rem 1.2rem;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.35);
+  font-weight: 600;
+  z-index: 10;
+  max-width: 92vw;
+}
+.toast.erreur-toast { border-left-color: var(--rouge); }

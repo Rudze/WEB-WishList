@@ -1,8 +1,36 @@
-// Cloudflare Worker : reçoit la réservation du site et lance le workflow GitHub.
+// Cloudflare Worker : reçoit les actions du site et lance les workflows GitHub.
 // Variables à définir dans le Worker :
 //   GITHUB_TOKEN   (secret)   fine-grained PAT, repo WEB-WishList, Actions: read & write
+//   ADMIN_PASSWORD (secret)   mot de passe pour ajouter / supprimer des cadeaux
 //   REPO           (texte)    Rudze/WEB-WishList
 //   ALLOWED_ORIGIN (texte)    https://rudze.github.io
+//
+// Corps JSON attendu :
+//   { action: 'reserver',  liste, index }                               (public, anonyme)
+//   { action: 'connexion', motDePasse }                                 (vérifie le mot de passe)
+//   { action: 'ajouter',   motDePasse, liste, nom, lien?, image? }
+//   { action: 'supprimer', motDePasse, liste, index, nom }
+
+const LISTE = /^[A-Za-z0-9_-]{1,30}$/
+const INDEX = /^\d{1,3}$/
+const URL_OK = /^https?:\/\/\S{1,490}$/
+const CTRL = /[\u0000-\u001f\u007f]/
+
+const texte = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !CTRL.test(v)
+const optionnel = (v, re) => v === undefined || v === '' || (typeof v === 'string' && re.test(v))
+
+async function egal(a, b) {
+  // comparaison à temps constant via hash
+  const enc = new TextEncoder()
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(String(a))),
+    crypto.subtle.digest('SHA-256', enc.encode(String(b))),
+  ])
+  const x = new Uint8Array(ha), y = new Uint8Array(hb)
+  let d = 0
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]
+  return d === 0
+}
 
 export default {
   async fetch(req, env) {
@@ -11,24 +39,46 @@ export default {
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     }
+    const rep = (msg, status = 200) => new Response(msg, { status, headers: cors })
 
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
-    if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors })
+    if (req.method !== 'POST') return rep('Method not allowed', 405)
 
     const origin = req.headers.get('Origin')
-    if (origin && origin !== env.ALLOWED_ORIGIN) {
-      return new Response('Origine refusée', { status: 403, headers: cors })
-    }
+    if (origin && origin !== env.ALLOWED_ORIGIN) return rep('Origine refusée', 403)
 
-    const { liste, index, nom } = await req.json().catch(() => ({}))
-    if (!/^[A-Za-z0-9_-]{1,30}$/.test(liste ?? '') ||
-        !/^\d{1,3}$/.test(String(index ?? '')) ||
-        typeof nom !== 'string' || !nom.trim() || nom.length > 30) {
-      return new Response('Requête invalide', { status: 400, headers: cors })
+    const b = await req.json().catch(() => ({}))
+    const action = b.action ?? 'reserver'
+
+    let workflow, inputs
+
+    if (action === 'reserver') {
+      if (!LISTE.test(b.liste ?? '') || !INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
+      workflow = 'reserve.yml'
+      inputs = { liste: b.liste, index: String(b.index) }
+    } else {
+      if (!env.ADMIN_PASSWORD || !(await egal(b.motDePasse ?? '', env.ADMIN_PASSWORD))) {
+        return rep('Mot de passe incorrect', 401)
+      }
+      if (action === 'connexion') return rep('OK')
+
+      if (!LISTE.test(b.liste ?? '') || !texte(b.nom, 100)) return rep('Requête invalide', 400)
+
+      if (action === 'ajouter') {
+        if (!optionnel(b.lien, URL_OK) || !optionnel(b.image, URL_OK)) return rep('Requête invalide', 400)
+        workflow = 'cadeau.yml'
+        inputs = { action: 'ajouter', liste: b.liste, index: '', nom: b.nom.trim(), lien: b.lien || '', image: b.image || '' }
+      } else if (action === 'supprimer') {
+        if (!INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
+        workflow = 'cadeau.yml'
+        inputs = { action: 'supprimer', liste: b.liste, index: String(b.index), nom: b.nom, lien: '', image: '' }
+      } else {
+        return rep('Action inconnue', 400)
+      }
     }
 
     const r = await fetch(
-      `https://api.github.com/repos/${env.REPO}/actions/workflows/reserve.yml/dispatches`,
+      `https://api.github.com/repos/${env.REPO}/actions/workflows/${workflow}/dispatches`,
       {
         method: 'POST',
         headers: {
@@ -37,17 +87,14 @@ export default {
           'X-GitHub-Api-Version': '2022-11-28',
           'User-Agent': 'wishlist-worker',
         },
-        body: JSON.stringify({
-          ref: 'main',
-          inputs: { liste, index: String(index), nom: nom.trim() },
-        }),
+        body: JSON.stringify({ ref: 'main', inputs }),
       },
     )
 
     if (!r.ok) {
       console.log('GitHub error', r.status, await r.text())
-      return new Response('Erreur GitHub', { status: 502, headers: cors })
+      return rep('Erreur GitHub', 502)
     }
-    return new Response('OK', { headers: cors })
+    return rep('OK')
   },
 }

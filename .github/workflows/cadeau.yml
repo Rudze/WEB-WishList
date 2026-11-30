@@ -1,0 +1,93 @@
+name: cadeau
+
+# Ajout / suppression d'un cadeau depuis la page web (via le Worker, protégé par mot de passe)
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        required: true
+        type: choice
+        options: [ajouter, supprimer]
+      liste:
+        required: true
+        type: string
+      nom:
+        required: true
+        type: string
+      index:
+        description: "position du cadeau (suppression)"
+        required: false
+        type: string
+      lien:
+        required: false
+        type: string
+      image:
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: listes
+  cancel-in-progress: false
+
+jobs:
+  cadeau:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.maj.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: maj
+        name: Mettre à jour la liste
+        env:
+          G_ACTION: ${{ inputs.action }}
+          G_LISTE: ${{ inputs.liste }}
+          G_NOM: ${{ inputs.nom }}
+          G_INDEX: ${{ inputs.index }}
+          G_LIEN: ${{ inputs.lien }}
+          G_IMAGE: ${{ inputs.image }}
+        run: |
+          set -e
+          echo "$G_LISTE" | grep -qE '^[A-Za-z0-9_-]{1,30}$' || { echo "liste invalide"; exit 1; }
+          [ -n "$G_NOM" ] && [ ${#G_NOM} -le 100 ] || { echo "nom invalide"; exit 1; }
+          for v in "$G_NOM" "$G_LIEN" "$G_IMAGE"; do
+            if printf '%s' "$v" | grep -q '[[:cntrl:]]'; then echo "caractère interdit"; exit 1; fi
+          done
+          for v in "$G_LIEN" "$G_IMAGE"; do
+            [ -z "$v" ] || echo "$v" | grep -qE '^https?://[^[:space:]]{1,490}$' || { echo "URL invalide"; exit 1; }
+          done
+
+          F="listes/${G_LISTE}.yml"
+          [ -f "$F" ] || { echo "$F introuvable"; exit 1; }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "$G_ACTION" = "ajouter" ]; then
+            yq -i '. = ((. // []) + [{"nom": strenv(G_NOM), "lien": strenv(G_LIEN), "image": strenv(G_IMAGE), "reserve": false}])' "$F"
+            git commit -am "chore: ajout cadeau ${G_LISTE}"
+          else
+            echo "$G_INDEX" | grep -qE '^[0-9]{1,3}$' || { echo "index invalide"; exit 1; }
+            # Sécurité : on ne supprime que si le nom correspond toujours à cette position
+            ACTUEL=$(yq 'env(G_INDEX) as $i | .[$i].nom // ""' "$F")
+            if [ "$ACTUEL" != "$G_NOM" ]; then
+              echo "le cadeau #$G_INDEX n'est plus « $G_NOM » ($ACTUEL), rien à faire"
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            yq -i 'env(G_INDEX) as $i | del(.[$i])' "$F"
+            git commit -am "chore: suppression cadeau ${G_LISTE} #${G_INDEX}"
+          fi
+
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: cadeau
+    if: needs.cadeau.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml

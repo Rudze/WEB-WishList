@@ -2,10 +2,8 @@
   lien: https://www.example.com/
   image: images/caroline/the.jpg
   reserve: false
-  reserve_par: ""
 
 - nom: Plaid en laine
   lien: https://www.example.com/
   image: https://picsum.photos/seed/plaid/400/300
   reserve: true
-  reserve_par: Rudy

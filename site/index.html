@@ -17,22 +17,61 @@
   <main>
     <h2 id="titre"></h2>
     <p id="info" class="info"></p>
+    <div id="barre-admin" class="barre-admin" hidden>
+      <button type="button" id="btn-ajouter" class="principal">➕ Ajouter un cadeau</button>
+    </div>
     <div id="cadeaux" class="grille"></div>
   </main>
 
+  <!-- Réservation anonyme : simple confirmation -->
   <dialog id="modal">
     <form method="dialog" id="form-resa">
-      <h3>Réserver « <span id="modal-cadeau"></span> »</h3>
-      <label for="prenom">Ton prénom</label>
-      <input id="prenom" maxlength="30" required autocomplete="given-name">
+      <h3>Réserver « <span id="modal-cadeau"></span> » ?</h3>
+      <p>La réservation est anonyme : personne ne saura que c'est toi 🤫</p>
       <div class="actions">
-        <button type="button" id="annuler" class="secondaire">Annuler</button>
+        <button type="button" class="secondaire" data-fermer>Annuler</button>
         <button type="submit" class="principal">Je réserve 🎅</button>
       </div>
     </form>
   </dialog>
 
-  <footer>Fait avec ❤️ et un peu de CI</footer>
+  <!-- Connexion admin -->
+  <dialog id="modal-connexion">
+    <form method="dialog" id="form-connexion">
+      <h3>🔑 Gérer les listes</h3>
+      <label for="mdp">Mot de passe</label>
+      <input id="mdp" type="password" required autocomplete="current-password">
+      <p id="erreur-connexion" class="erreur" hidden>Mot de passe incorrect</p>
+      <div class="actions">
+        <button type="button" class="secondaire" data-fermer>Annuler</button>
+        <button type="submit" class="principal">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ajout d'un cadeau -->
+  <dialog id="modal-ajout">
+    <form method="dialog" id="form-ajout">
+      <h3>➕ Ajouter à la liste de <span id="ajout-liste"></span></h3>
+      <label for="ajout-nom">Nom du cadeau</label>
+      <input id="ajout-nom" maxlength="100" required>
+      <label for="ajout-lien">Lien (optionnel)</label>
+      <input id="ajout-lien" type="url" maxlength="500" placeholder="https://…">
+      <label for="ajout-image">Image (URL, optionnel)</label>
+      <input id="ajout-image" type="url" maxlength="500" placeholder="https://…">
+      <div class="actions">
+        <button type="button" class="secondaire" data-fermer>Annuler</button>
+        <button type="submit" class="principal">Ajouter 🎁</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <footer>
+    Fait avec ❤️ et un peu de CI ·
+    <a href="#" id="lien-admin">🔑 Gérer</a>
+  </footer>
 
   <script src="app.js"></script>
 </body>

@@ -9,13 +9,19 @@ Format d'une liste :
   lien: https://www.amazon.fr/...
   image: images/rudy/casque.jpg
   reserve: false
-  reserve_par: ""
 ```
 
-Les cadeaux sont repérés par leur position dans le fichier. Une fois la liste partagée, ajoute les nouveaux cadeaux à la fin et évite d'en déplacer ou d'en supprimer.
+Les cadeaux sont repérés par leur position dans le fichier.
 
 ## Fonctionnement
 
-Le bouton « Je réserve » envoie la liste, la position du cadeau et le prénom au Worker Cloudflare. Le Worker garde le token GitHub et lance le workflow reserve, qui met à jour le YAML, commit et redéploie le site. Il faut compter une à deux minutes avant que les autres voient la réservation.
+- **Réserver** (tout le monde) : le bouton « Je réserve » demande une simple confirmation. La réservation est anonyme : seul « Déjà réservé » s'affiche.
+- **Ajouter / supprimer** (admin) : le lien « 🔑 Gérer » en bas de page demande le mot de passe. Une fois connecté, un bouton « Ajouter un cadeau » et une corbeille sur chaque carte apparaissent. Les images ajoutées depuis la page sont des URL.
 
-Le code du Worker est dans le dossier worker. Il se colle dans le dashboard Cloudflare et n'est pas déployé par GitHub.
+Le site appelle un Worker Cloudflare qui garde le token GitHub (et vérifie le mot de passe admin), puis lance le workflow `reserve` ou `cadeau`. Ceux-ci modifient le YAML, commitent et redéploient le site. Il faut compter une à deux minutes avant que les autres voient le changement.
+
+Le code du Worker est dans le dossier worker. Il se colle dans le dashboard Cloudflare et n'est pas déployé par GitHub. Variables à définir : `GITHUB_TOKEN` et `ADMIN_PASSWORD` (secrets), `REPO`, `ALLOWED_ORIGIN`.
+
+## Versions
+
+semantic-release publie une version à chaque push sur main selon les messages de commit (`feat:`, `fix:`…) et met à jour `CHANGELOG.md`.

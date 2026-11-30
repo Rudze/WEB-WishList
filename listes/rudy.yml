@@ -2,9 +2,7 @@
   lien: https://www.amazon.fr/
   image: images/rudy/casque.jpg
   reserve: true
-  reserve_par: "test"
 - nom: Ceinture de force 10 mm
   lien: https://www.example.com/
   image: images/rudy/ceinture.jpg
   reserve: false
-  reserve_par: ""
