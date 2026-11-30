@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>🎄 Listes de Noël</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -53,12 +56,24 @@
   <dialog id="modal-ajout">
     <form method="dialog" id="form-ajout">
       <h3>➕ Ajouter à la liste de <span id="ajout-liste"></span></h3>
-      <label for="ajout-nom">Nom du cadeau</label>
-      <input id="ajout-nom" maxlength="100" required>
+      <label for="ajout-nom">Titre 1 · nom du cadeau</label>
+      <input id="ajout-nom" maxlength="100" required placeholder="Casque Sony WH-1000XM5">
+      <label for="ajout-titre2">Titre 2 (optionnel)</label>
+      <input id="ajout-titre2" maxlength="150" placeholder="Couleur noire">
+      <label for="ajout-titre3">Titre 3 (optionnel)</label>
+      <input id="ajout-titre3" maxlength="150" placeholder="Taille M, version Bluetooth…">
       <label for="ajout-lien">Lien (optionnel)</label>
       <input id="ajout-lien" type="url" maxlength="500" placeholder="https://…">
-      <label for="ajout-image">Image (URL, optionnel)</label>
-      <input id="ajout-image" type="url" maxlength="500" placeholder="https://…">
+
+      <label>Image (optionnel)</label>
+      <div id="depot" class="depot" tabindex="0">
+        <input id="ajout-fichier" type="file" accept="image/*" hidden>
+        <img id="apercu" alt="" hidden>
+        <span id="depot-texte">📁 Dépose une image ici ou clique pour choisir</span>
+        <button type="button" id="retirer-image" class="retirer" hidden>✕</button>
+      </div>
+      <input id="ajout-image" type="url" maxlength="500" placeholder="… ou colle l'URL d'une image">
+
       <div class="actions">
         <button type="button" class="secondaire" data-fermer>Annuler</button>
         <button type="submit" class="principal">Ajouter 🎁</button>

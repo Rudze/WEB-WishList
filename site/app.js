@@ -21,7 +21,7 @@ function lireAttente() {
   return { resas: {}, ajouts: {}, suppressions: {}, ...a }
 }
 function ecrireAttente(a) {
-  try { localStorage.setItem(ATTENTE_KEY, JSON.stringify(a)) } catch {}
+  try { localStorage.setItem(ATTENTE_KEY, JSON.stringify(a)); return true } catch { return false }
 }
 
 async function charger(url) {
@@ -142,6 +142,14 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false) {
   const h3 = document.createElement('h3')
   h3.textContent = c.nom
   corps.appendChild(h3)
+
+  for (const [champ, classe] of [['titre2', 'titre2'], ['titre3', 'titre3']]) {
+    if (!c[champ]) continue
+    const p = document.createElement('p')
+    p.className = classe
+    p.textContent = c[champ]
+    corps.appendChild(p)
+  }
 
   if (c.lien) {
     const a = document.createElement('a')
@@ -266,9 +274,72 @@ function deconnecter() {
 }
 
 // ----- Ajout -----
+let imageDeposee = null   // { base64, apercu } : image compressée en JPEG dans le navigateur
+
+// Redimensionne (1200 px max) et compresse en JPEG pour garder le repo léger
+async function compresser(fichier) {
+  const bitmap = await createImageBitmap(fichier)
+  const echelle = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * echelle)
+  canvas.height = Math.round(bitmap.height * echelle)
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'   // fond blanc pour les PNG transparents
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  let dataUrl
+  for (const q of [0.85, 0.75, 0.6, 0.45]) {
+    dataUrl = canvas.toDataURL('image/jpeg', q)
+    if (dataUrl.length < 1_500_000) break
+  }
+  return { base64: dataUrl.split(',')[1], apercu: dataUrl }
+}
+
+function majDepot() {
+  $('#apercu').hidden = !imageDeposee
+  $('#retirer-image').hidden = !imageDeposee
+  $('#depot-texte').hidden = !!imageDeposee
+  if (imageDeposee) $('#apercu').src = imageDeposee.apercu
+  $('#ajout-image').disabled = !!imageDeposee
+}
+
+async function choisirFichier(fichier) {
+  if (!fichier || !fichier.type.startsWith('image/')) {
+    toast('Ce fichier n\'est pas une image.', true)
+    return
+  }
+  $('#depot-texte').textContent = '⏳ Préparation de l\'image…'
+  try {
+    imageDeposee = await compresser(fichier)
+  } catch {
+    toast('Impossible de lire cette image.', true)
+  }
+  $('#depot-texte').textContent = '📁 Dépose une image ici ou clique pour choisir'
+  majDepot()
+}
+
+const depot = $('#depot')
+depot.onclick = (e) => { if (e.target.id !== 'retirer-image') $('#ajout-fichier').click() }
+depot.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#ajout-fichier').click() } }
+$('#ajout-fichier').onchange = (e) => choisirFichier(e.target.files[0])
+depot.ondragover = (e) => { e.preventDefault(); depot.classList.add('survol') }
+depot.ondragleave = () => depot.classList.remove('survol')
+depot.ondrop = (e) => {
+  e.preventDefault()
+  depot.classList.remove('survol')
+  choisirFichier(e.dataTransfer.files[0])
+}
+$('#retirer-image').onclick = () => {
+  imageDeposee = null
+  $('#ajout-fichier').value = ''
+  majDepot()
+}
+
 $('#btn-ajouter').onclick = () => {
   $('#ajout-liste').textContent = joli(listeCourante)
   $('#form-ajout').reset()
+  imageDeposee = null
+  majDepot()
   $('#modal-ajout').showModal()
 }
 
@@ -276,19 +347,33 @@ $('#form-ajout').onsubmit = async (e) => {
   e.preventDefault()
   const cadeau = {
     nom: $('#ajout-nom').value.trim(),
+    titre2: $('#ajout-titre2').value.trim(),
+    titre3: $('#ajout-titre3').value.trim(),
     lien: $('#ajout-lien').value.trim(),
-    image: $('#ajout-image').value.trim(),
+    image: imageDeposee ? '' : $('#ajout-image').value.trim(),
   }
   if (!cadeau.nom) return
 
+  const bouton = e.submitter || $('#form-ajout [type=submit]')
+  bouton.disabled = true
   let status
-  try { status = await envoyer({ action: 'ajouter', motDePasse, liste: listeCourante, ...cadeau }) } catch {}
+  try {
+    status = await envoyer({
+      action: 'ajouter', motDePasse, liste: listeCourante, ...cadeau,
+      ...(imageDeposee && { imageData: imageDeposee.base64 }),
+    })
+  } catch {}
+  bouton.disabled = false
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); $('#modal-ajout').close(); deconnecter(); return }
   if (status !== 200) { toast("L'ajout n'a pas pu être envoyé.", true); return }
 
   const a = lireAttente()
-  ;(a.ajouts[listeCourante] ||= []).push(cadeau)
-  ecrireAttente(a)
+  ;(a.ajouts[listeCourante] ||= []).push({ ...cadeau, image: imageDeposee?.apercu || cadeau.image })
+  // si l'aperçu est trop lourd pour le stockage local, on le garde sans image
+  if (!ecrireAttente(a)) {
+    a.ajouts[listeCourante].at(-1).image = ''
+    ecrireAttente(a)
+  }
 
   $('#modal-ajout').close()
   toast('✅ Cadeau ajouté, il sera visible pour tous dans 1 à 2 minutes')
@@ -320,7 +405,7 @@ function neige() {
     f.textContent = Math.random() > .5 ? '❄' : '•'
     f.style.left = Math.random() * 100 + 'vw'
     f.style.fontSize = (Math.random() * 14 + 8) + 'px'
-    f.style.opacity = Math.random() * .6 + .3
+    f.style.opacity = Math.random() * .25 + .1
     f.style.animationDuration = (Math.random() * 10 + 8) + 's'
     f.style.animationDelay = (-Math.random() * 18) + 's'
     f.style.setProperty('--derive', (Math.random() * 80 - 40) + 'px')

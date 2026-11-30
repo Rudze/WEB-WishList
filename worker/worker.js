@@ -1,6 +1,6 @@
 // Cloudflare Worker : reçoit les actions du site et lance les workflows GitHub.
 // Variables à définir dans le Worker :
-//   GITHUB_TOKEN   (secret)   fine-grained PAT, repo WEB-WishList, Actions: read & write
+//   GITHUB_TOKEN   (secret)   fine-grained PAT, repo WEB-WishList, Actions: read & write + Contents: read & write (images)
 //   ADMIN_PASSWORD (secret)   mot de passe pour ajouter / supprimer des cadeaux
 //   REPO           (texte)    Rudze/WEB-WishList
 //   ALLOWED_ORIGIN (texte)    https://rudze.github.io
@@ -8,16 +8,30 @@
 // Corps JSON attendu :
 //   { action: 'reserver',  liste, index }                               (public, anonyme)
 //   { action: 'connexion', motDePasse }                                 (vérifie le mot de passe)
-//   { action: 'ajouter',   motDePasse, liste, nom, lien?, image? }
+//   { action: 'ajouter',   motDePasse, liste, nom, titre2?, titre3?, lien?, image? (URL), imageData? (JPEG base64) }
 //   { action: 'supprimer', motDePasse, liste, index, nom }
 
 const LISTE = /^[A-Za-z0-9_-]{1,30}$/
 const INDEX = /^\d{1,3}$/
 const URL_OK = /^https?:\/\/\S{1,490}$/
 const CTRL = /[\u0000-\u001f\u007f]/
+const B64_JPEG = /^\/9j\/[A-Za-z0-9+/]+=*$/
+const MAX_IMAGE = 3_000_000   // ~2,2 Mo une fois décodée
 
 const texte = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !CTRL.test(v)
 const optionnel = (v, re) => v === undefined || v === '' || (typeof v === 'string' && re.test(v))
+const texteOpt = (v, max) => v === undefined || v === '' || texte(v, max)
+
+const gh = (env, chemin, corps, method = 'POST') => fetch(`https://api.github.com/repos/${env.REPO}/${chemin}`, {
+  method,
+  headers: {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'wishlist-worker',
+  },
+  body: JSON.stringify(corps),
+})
 
 async function egal(a, b) {
   // comparaison à temps constant via hash
@@ -65,31 +79,43 @@ export default {
       if (!LISTE.test(b.liste ?? '') || !texte(b.nom, 100)) return rep('Requête invalide', 400)
 
       if (action === 'ajouter') {
-        if (!optionnel(b.lien, URL_OK) || !optionnel(b.image, URL_OK)) return rep('Requête invalide', 400)
+        if (!optionnel(b.lien, URL_OK) || !optionnel(b.image, URL_OK) ||
+            !texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Requête invalide', 400)
+
+        let image = b.image || ''
+        if (b.imageData) {
+          // Image déposée depuis la page : on la commit dans images/<liste>/
+          if (typeof b.imageData !== 'string' || b.imageData.length > MAX_IMAGE || !B64_JPEG.test(b.imageData)) {
+            return rep('Image invalide', 400)
+          }
+          image = `images/${b.liste}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`
+          const up = await gh(env, `contents/${image}`, {
+            message: `chore: image cadeau ${b.liste}`,
+            content: b.imageData,
+            branch: 'main',
+          }, 'PUT')
+          if (!up.ok) {
+            console.log('GitHub upload error', up.status, await up.text())
+            return rep('Erreur GitHub (image)', 502)
+          }
+        }
+
         workflow = 'cadeau.yml'
-        inputs = { action: 'ajouter', liste: b.liste, index: '', nom: b.nom.trim(), lien: b.lien || '', image: b.image || '' }
+        inputs = {
+          action: 'ajouter', liste: b.liste, index: '', nom: b.nom.trim(),
+          titre2: (b.titre2 || '').trim(), titre3: (b.titre3 || '').trim(),
+          lien: b.lien || '', image,
+        }
       } else if (action === 'supprimer') {
         if (!INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
         workflow = 'cadeau.yml'
-        inputs = { action: 'supprimer', liste: b.liste, index: String(b.index), nom: b.nom, lien: '', image: '' }
+        inputs = { action: 'supprimer', liste: b.liste, index: String(b.index), nom: b.nom }
       } else {
         return rep('Action inconnue', 400)
       }
     }
 
-    const r = await fetch(
-      `https://api.github.com/repos/${env.REPO}/actions/workflows/${workflow}/dispatches`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-          Accept: 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'wishlist-worker',
-        },
-        body: JSON.stringify({ ref: 'main', inputs }),
-      },
-    )
+    const r = await gh(env, `actions/workflows/${workflow}/dispatches`, { ref: 'main', inputs })
 
     if (!r.ok) {
       console.log('GitHub error', r.status, await r.text())
