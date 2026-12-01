@@ -27,3 +27,5 @@
 - nom: Rasoir
   titre2: Philips
   reserve: false
+- nom: Chiffon microfibre
+  reserve: false
