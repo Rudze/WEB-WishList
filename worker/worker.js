@@ -5,6 +5,9 @@
 //   REPO           (texte)    Rudze/WEB-WishList
 //   ALLOWED_ORIGIN (texte)    https://rudze.github.io
 //
+// Les textes avec accents sont écrits en \uXXXX (ex. \u00e9 = é) : ils restent corrects
+// même si le copier-coller dans Cloudflare change l'encodage du fichier.
+//
 // Corps JSON attendu :
 //   { action: 'reserver',  liste, index }                               (public, anonyme)
 //   { action: 'connexion', motDePasse }                                 (vérifie le mot de passe)
@@ -61,7 +64,7 @@ export default {
     if (req.method !== 'POST') return rep('Method not allowed', 405)
 
     const origin = req.headers.get('Origin')
-    if (origin && origin !== env.ALLOWED_ORIGIN) return rep('Origine refusée', 403)
+    if (origin && origin !== env.ALLOWED_ORIGIN) return rep('Origine refus\u00e9e', 403)
 
     const b = await req.json().catch(() => ({}))
     const action = b.action ?? 'reserver'
@@ -69,7 +72,7 @@ export default {
     let workflow, inputs
 
     if (action === 'reserver') {
-      if (!LISTE.test(b.liste ?? '') || !INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
+      if (!LISTE.test(b.liste ?? '') || !INDEX.test(String(b.index ?? ''))) return rep('Requ\u00eate invalide', 400)
       workflow = 'reserve.yml'
       inputs = { liste: b.liste, index: String(b.index) }
     } else {
@@ -78,15 +81,15 @@ export default {
       }
       if (action === 'connexion') return rep('OK')
 
-      if (!LISTE.test(b.liste ?? '') || !texte(b.nom, 100)) return rep('Requête invalide', 400)
+      if (!LISTE.test(b.liste ?? '') || !texte(b.nom, 100)) return rep('Requ\u00eate invalide', 400)
 
       if (action === 'ajouter' || action === 'modifier') {
         const imageOk = (v) => optionnel(v, URL_OK) || (action === 'modifier' && IMAGE_LOCALE(b.liste).test(v))
         if (!optionnel(b.lien, URL_OK)) return rep('Lien invalide (il doit commencer par http:// ou https://)', 400)
         if (!imageOk(b.image)) return rep("URL d'image invalide", 400)
-        if (!texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Titre 2 ou 3 trop long (150 caractères max)', 400)
+        if (!texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Titre 2 ou 3 trop long (150 caract\u00e8res max)', 400)
         if (action === 'modifier' && (!INDEX.test(String(b.index ?? '')) || !texte(b.ancienNom, 100))) {
-          return rep('Requête invalide', 400)
+          return rep('Requ\u00eate invalide', 400)
         }
 
         let image = b.image || ''
@@ -105,7 +108,7 @@ export default {
             const detail = await up.text()
             console.log('GitHub upload error', up.status, detail)
             return rep(up.status === 403 || up.status === 404
-              ? "GitHub refuse l'envoi de l'image : le token du Worker doit avoir le droit Contents en lecture/écriture"
+              ? "GitHub refuse l'envoi de l'image : le token du Worker doit avoir le droit Contents en lecture/\u00e9criture"
               : `Erreur GitHub pendant l'envoi de l'image (${up.status})`, 502)
           }
         }
@@ -118,7 +121,7 @@ export default {
         }
         if (action === 'modifier') Object.assign(inputs, { index: String(b.index), ancien_nom: b.ancienNom })
       } else if (action === 'supprimer') {
-        if (!INDEX.test(String(b.index ?? ''))) return rep('Requête invalide', 400)
+        if (!INDEX.test(String(b.index ?? ''))) return rep('Requ\u00eate invalide', 400)
         workflow = 'cadeau.yml'
         inputs = { action: 'supprimer', liste: b.liste, index: String(b.index), nom: b.nom }
       } else {

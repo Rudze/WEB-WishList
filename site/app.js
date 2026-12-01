@@ -50,6 +50,22 @@ async function envoyer(corps) {
   return r.status
 }
 
+// Molette sur un bouton pendant l'envoi (évite le doute « est-ce que ça a marché ? »)
+function enCours(bouton, actif, texte = 'Enregistrement…') {
+  if (!bouton) return
+  if (actif) {
+    bouton.dataset.texte = bouton.textContent
+    bouton.disabled = true
+    bouton.setAttribute('aria-busy', 'true')
+    bouton.innerHTML = '<span class="molette" aria-hidden="true"></span>'
+    if (texte) bouton.append(' ' + texte)
+  } else {
+    bouton.disabled = false
+    bouton.removeAttribute('aria-busy')
+    bouton.textContent = bouton.dataset.texte ?? bouton.textContent
+  }
+}
+
 const avecDetail = (msg) => derniereErreur ? `${msg} ${derniereErreur}` : msg
 
 let toastTimer
@@ -232,7 +248,7 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
     const del = document.createElement('button')
     del.title = 'Supprimer ce cadeau'
     del.textContent = '🗑'
-    del.onclick = () => supprimer(c, index)
+    del.onclick = () => supprimer(c, index, del)
 
     outils.append(edit, del)
     div.appendChild(outils)
@@ -303,10 +319,13 @@ $('#form-resa').onsubmit = async (e) => {
   e.preventDefault()
   if (!cadeauEnCours) return
 
+  const bouton = e.submitter || $('#form-resa [type=submit]')
+  enCours(bouton, true, 'Réservation…')
   let status
   try {
     status = await envoyer({ action: 'reserver', liste: listeCourante, index: cadeauEnCours.index })
   } catch {}
+  enCours(bouton, false)
   if (status !== 200) {
     toast("La réservation n'a pas pu être envoyée, réessaie dans un instant.", true)
     return
@@ -337,8 +356,11 @@ $('#lien-admin').onclick = (e) => {
 $('#form-connexion').onsubmit = async (e) => {
   e.preventDefault()
   const mdp = $('#mdp').value
+  const bouton = e.submitter || $('#form-connexion [type=submit]')
+  enCours(bouton, true, 'Connexion…')
   let status
   try { status = await envoyer({ action: 'connexion', motDePasse: mdp }) } catch {}
+  enCours(bouton, false)
   if (status === 401) { $('#erreur-connexion').hidden = false; return }
   if (status !== 200) { toast(avecDetail('Connexion impossible :'), true); return }
 
@@ -493,7 +515,7 @@ $('#form-ajout').onsubmit = async (e) => {
   if (!cadeau.nom) return
 
   const bouton = e.submitter || $('#form-ajout [type=submit]')
-  bouton.disabled = true
+  enCours(bouton, true, imageDeposee?.base64 ? "Envoi de l'image…" : 'Enregistrement…')
   let status
   try {
     status = await envoyer({
@@ -502,7 +524,7 @@ $('#form-ajout').onsubmit = async (e) => {
       ...(imageDeposee?.base64 && { imageData: imageDeposee.base64 }),
     })
   } catch {}
-  bouton.disabled = false
+  enCours(bouton, false)
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); $('#modal-ajout').close(); deconnecter(); return }
   if (status !== 200) { toast(avecDetail(edition ? 'Modification impossible :' : 'Ajout impossible :'), true); return }
 
@@ -527,11 +549,13 @@ $('#form-ajout').onsubmit = async (e) => {
 }
 
 // ----- Suppression -----
-async function supprimer(c, index) {
+async function supprimer(c, index, bouton) {
   if (!confirm(`Supprimer « ${c.nom} » de la liste ?`)) return
 
+  enCours(bouton, true, '')
   let status
   try { status = await envoyer({ action: 'supprimer', motDePasse, liste: listeCourante, index, nom: c.nom }) } catch {}
+  enCours(bouton, false)
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); deconnecter(); return }
   if (status !== 200) { toast(avecDetail('Suppression impossible :'), true); return }
 

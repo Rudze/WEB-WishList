@@ -619,3 +619,18 @@ dialog.detail {
   .pomme-1, .pomme-3 { width: 60px; }
   .decor::after { height: 36px; }
 }
+
+/* Molette de chargement dans les boutons */
+.molette {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.15em;
+  animation: tourne .7s linear infinite;
+}
+@keyframes tourne { to { transform: rotate(360deg); } }
+button[aria-busy="true"] { cursor: progress; opacity: .9; }
+button:disabled { cursor: progress; }
