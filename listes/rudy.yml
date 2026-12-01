@@ -4,3 +4,7 @@
   reserve: false
 - nom: Pop Pokémon
   reserve: false
+- nom: ColorCluster
+  titre2: Rouge
+  titre3: "2020"
+  reserve: false
