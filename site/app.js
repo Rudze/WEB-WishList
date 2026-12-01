@@ -2,7 +2,8 @@
 const WORKER_URL = 'https://wishlist.rudy-david.workers.dev'  // URL de ton Worker Cloudflare
 // ==================
 
-const ATTENTE_KEY = 'wishlist-en-attente'   // actions envoyées mais pas encore visibles (le temps que la CI tourne)
+const ATTENTE_KEY = 'wishlist-en-attente-v2'   // v2 : chaque action en attente est datée
+const ATTENTE_MAX = 5 * 60 * 1000              // au-delà de 5 min, on fait confiance au site publié   // actions envoyées mais pas encore visibles (le temps que la CI tourne)
 const MDP_KEY = 'wishlist-admin'
 
 const $ = (s) => document.querySelector(s)
@@ -14,8 +15,9 @@ let cadeauEnCours = null
 let motDePasse = sessionStorage.getItem(MDP_KEY)
 
 // ----- Stockage local des actions en attente -----
-// { resas: { "liste/i": true }, ajouts: { liste: [{nom,…}] }, suppressions: { "liste/i": nom },
-//   modifs: { "liste/i": { ancienNom, ancienImage, nom, titre2, titre3, lien, image } } }
+// { resas: { "liste/i": t }, ajouts: { liste: [{nom,…, t}] }, suppressions: { "liste/i": { nom, t } },
+//   modifs: { "liste/i": { ancienNom, ancienImage, nom, titre2, titre3, lien, image, cadrage, t } } }
+// t = date de l'envoi : une action en attente depuis plus de 5 min est oubliée
 function lireAttente() {
   let a
   try { a = JSON.parse(localStorage.getItem(ATTENTE_KEY)) } catch {}
@@ -26,7 +28,8 @@ function ecrireAttente(a) {
 }
 
 async function charger(url) {
-  const r = await fetch(url, { cache: 'no-store' })
+  const sep = url.includes('?') ? '&' : '?'
+  const r = await fetch(`${url}${sep}v=${Date.now()}`, { cache: 'no-store' })
   if (!r.ok) throw new Error(`${url} : ${r.status}`)
   return r.json()
 }
@@ -143,28 +146,31 @@ async function afficherListe(nom) {
     return
   }
 
-  // Nettoie les actions en attente déjà prises en compte par la CI
+  // Nettoie les actions en attente : déjà publiées, devenues sans objet, ou trop vieilles
   const a = lireAttente()
-  for (const cle of Object.keys(a.resas)) {
+  const perime = (t) => !(Date.now() - t < ATTENTE_MAX)
+  for (const [cle, t] of Object.entries(a.resas)) {
     const [l, i] = cle.split('/')
-    if (l === nom && cadeaux[i]?.reserve) delete a.resas[cle]
+    if (perime(t) || (l === nom && cadeaux[i]?.reserve)) delete a.resas[cle]
   }
-  for (const [cle, n] of Object.entries(a.suppressions)) {
+  for (const [cle, sup] of Object.entries(a.suppressions)) {
     const [l, i] = cle.split('/')
-    if (l === nom && cadeaux[i]?.nom !== n) delete a.suppressions[cle]
+    if (perime(sup.t) || (l === nom && cadeaux[i]?.nom !== sup.nom)) delete a.suppressions[cle]
   }
   for (const [cle, m] of Object.entries(a.modifs)) {
     const [l, i] = cle.split('/')
+    if (perime(m.t)) { delete a.modifs[cle]; continue }
     if (l !== nom) continue
     const c = cadeaux[i]
     const pareil = (k) => (c?.[k] || '') === (m[k] || '')
-    const imageFaite = m.image.startsWith('data:') ? (c?.image || '') !== m.ancienImage : pareil('image')
-    const appliquee = c && ['nom', 'titre2', 'titre3', 'lien', 'cadrage'].every(pareil) && imageFaite
+    const imageFaite = (m.image || '').startsWith('data:') ? (c?.image || '') !== m.ancienImage : pareil('image')
+    // publiée dès que le texte correspond (le cadrage peut ne pas être enregistré par un ancien Worker)
+    const appliquee = c && ['nom', 'titre2', 'titre3', 'lien'].every(pareil) && imageFaite
     if (appliquee || c?.nom !== m.ancienNom) delete a.modifs[cle]
   }
-  if (a.ajouts[nom]) {
-    a.ajouts[nom] = a.ajouts[nom].filter((x) => !cadeaux.some((c) => c.nom === x.nom))
-    if (!a.ajouts[nom].length) delete a.ajouts[nom]
+  for (const l of Object.keys(a.ajouts)) {
+    a.ajouts[l] = a.ajouts[l].filter((x) => !perime(x.t) && !(l === nom && cadeaux.some((c) => c.nom === x.nom)))
+    if (!a.ajouts[l].length) delete a.ajouts[l]
   }
   ecrireAttente(a)
 
@@ -177,13 +183,25 @@ async function afficherListe(nom) {
 
   const grille = $('#cadeaux')
   cadeaux.forEach((c, i) => {
-    if (a.suppressions[`${nom}/${i}`] === c.nom) return
+    if (a.suppressions[`${nom}/${i}`]?.nom === c.nom) return
     const m = a.modifs[`${nom}/${i}`]
     grille.appendChild(m
       ? carte({ ...c, ...m, image: m.image || c.image }, i, a.resas[`${nom}/${i}`], false, true)
       : carte(c, i, a.resas[`${nom}/${i}`]))
   })
   ajouts.forEach((c) => grille.appendChild(carte(c, null, false, true)))
+
+  // Tant qu'une action est en attente ici, on revérifie toutes les 20 s (sans gêner une popup ouverte)
+  const enAttenteIci = ajouts.length || [a.resas, a.suppressions, a.modifs].some((o) => Object.keys(o).some((k) => k.startsWith(nom + '/')))
+  clearTimeout(afficherListe.relance)
+  if (enAttenteIci) {
+    const relancer = () => {
+      if (listeCourante !== nom) return
+      if (document.querySelector('dialog[open]')) { afficherListe.relance = setTimeout(relancer, 5000); return }
+      afficherListe(nom)
+    }
+    afficherListe.relance = setTimeout(relancer, 20000)
+  }
 }
 
 function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente = false) {
@@ -366,7 +384,7 @@ $('#form-resa').onsubmit = async (e) => {
   }
 
   const a = lireAttente()
-  a.resas[`${listeCourante}/${cadeauEnCours.index}`] = true
+  a.resas[`${listeCourante}/${cadeauEnCours.index}`] = Date.now()
   ecrireAttente(a)
 
   $('#modal').close()
@@ -615,7 +633,7 @@ $('#form-ajout').onsubmit = async (e) => {
   if (status !== 200) { toast(avecDetail(edition ? 'Modification impossible :' : 'Ajout impossible :'), true); return }
 
   const a = lireAttente()
-  const enAttente = { ...cadeau, image: imageDeposee?.apercu || cadeau.image }
+  const enAttente = { ...cadeau, image: imageDeposee?.apercu || cadeau.image, t: Date.now() }
   if (edition) {
     a.modifs[`${listeCourante}/${edition.index}`] = { ...enAttente, ancienNom: edition.ancienNom, ancienImage: edition.ancienImage }
   } else {
@@ -646,7 +664,7 @@ async function supprimer(c, index, bouton) {
   if (status !== 200) { toast(avecDetail('Suppression impossible :'), true); return }
 
   const a = lireAttente()
-  a.suppressions[`${listeCourante}/${index}`] = c.nom
+  a.suppressions[`${listeCourante}/${index}`] = { nom: c.nom, t: Date.now() }
   ecrireAttente(a)
 
   toast('🗑 Cadeau supprimé, ce sera visible pour tous dans 1 à 2 minutes')
