@@ -12,8 +12,7 @@
   titre3: Taille S
 - nom: Puy du fou
   reserve: true
-  titre2: test1
-  titre3: test2
+  image: images/caroline/1796159389000-029f328d.jpg
 - nom: Toile de Tente instantanée
   reserve: false
   titre2: Instantanée Fresh & Black
