@@ -14,10 +14,11 @@
   reserve: true
   titre2: test1
   titre3: test2
-- nom: Tente instantanée
+- nom: Toile de Tente instantanée
   reserve: false
-  titre2: 2 p Fresh & Black
+  titre2: Instantanée Fresh & Black
   titre3: Décathlon
+  lien: https://www.decathlon.fr/p/tente-de-camping-instantanee-3-places-2-seconds-fresh-and-black/346717/c227m8801561
 - nom: Verni semi-permanent
   titre2: Andreia
   reserve: false
