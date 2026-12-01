@@ -12,6 +12,8 @@
   titre3: Taille S
 - nom: Puy du fou
   reserve: true
+  titre2: test1
+  titre3: test2
 - nom: Tente instantanée  2 p Fresh & Black
   reserve: false
 - nom: Verni semi-permanent
