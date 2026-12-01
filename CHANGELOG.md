@@ -1,3 +1,9 @@
+## [1.1.10](https://github.com/Rudze/WEB-WishList/compare/v1.1.9...v1.1.10) (2026-12-01)
+
+### Bug Fixes
+
+* actions en attente datées (plus de « modification en cours » bloquée) et listes toujours à jour ([eef89fa](https://github.com/Rudze/WEB-WishList/commit/eef89fa99e15e4bd8f1061c3e77904b94103776c))
+
 ## [1.1.9](https://github.com/Rudze/WEB-WishList/compare/v1.1.8...v1.1.9) (2026-12-01)
 
 ### Bug Fixes
