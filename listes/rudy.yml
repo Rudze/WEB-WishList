@@ -27,6 +27,8 @@
 - nom: Chargeur
   titre2: MacBook
   reserve: false
+  lien: https://www.amazon.fr/gp/product/B0FYPW8TG7/ref=ox_sc_act_title_3?smid=AXZ3JQ1GVFPIF&psc=1
+  image: images/rudy/1796158367254-1aa6e876.jpg
 - nom: Bras écran
   reserve: false
 - nom: Verre trempé
