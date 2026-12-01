@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 150">
+  <!-- Père Noël qui marche vers la droite (animations intégrées) -->
+  <style>
+    .corps { animation: rebond .45s ease-in-out infinite alternate; }
+    .jambe-a { transform-origin: 60px 104px; animation: pas .9s ease-in-out infinite alternate; }
+    .jambe-b { transform-origin: 70px 104px; animation: pas .9s ease-in-out infinite alternate-reverse; }
+    .bras    { transform-origin: 74px 72px;  animation: balancier .9s ease-in-out infinite alternate-reverse; }
+    .pompon  { transform-origin: 54px 22px;  animation: balancier .45s ease-in-out infinite alternate; }
+    @keyframes rebond { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+    @keyframes pas { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+    @keyframes balancier { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <!-- ombre au sol -->
+  <ellipse cx="66" cy="144" rx="34" ry="4" fill="#000" opacity=".12"/>
+
+  <!-- jambe arrière -->
+  <g class="jambe-b">
+    <rect x="64" y="100" width="12" height="32" rx="5" fill="#9e1824"/>
+    <path d="M62 130 h18 a6 6 0 0 1 6 6 v3 h-24 z" fill="#1d1d1f"/>
+  </g>
+
+  <g class="corps">
+    <!-- hotte -->
+    <path d="M14 66 q-4 34 14 42 q20 6 30 -6 q6 -22 -4 -38 q-20 -10 -40 2 z" fill="#8a5a2b"/>
+    <path d="M18 70 q18 -10 34 -2" stroke="#6b4320" stroke-width="3" fill="none"/>
+    <path d="M24 60 q4 -12 10 -2 q6 -12 10 2" fill="#c8202f"/>
+    <rect x="28" y="52" width="10" height="10" rx="2" fill="#2f7d4f"/>
+    <rect x="31.5" y="52" width="3" height="10" fill="#d9a521"/>
+
+    <!-- manteau -->
+    <path d="M44 70 q20 -14 42 0 q8 18 2 38 h-46 q-6 -20 2 -38 z" fill="#c8202f"/>
+    <rect x="40" y="102" width="50" height="9" rx="4.5" fill="#fff"/>
+    <rect x="66" y="70" width="6" height="34" fill="#fff" opacity=".9"/>
+    <!-- ceinture -->
+    <rect x="41" y="86" width="48" height="7" fill="#1d1d1f"/>
+    <rect x="72" y="84.5" width="10" height="10" rx="1.5" fill="none" stroke="#d9a521" stroke-width="2.2"/>
+
+    <!-- tête -->
+    <circle cx="70" cy="48" r="14" fill="#f6c9a8"/>
+    <!-- barbe -->
+    <path d="M56 50 q2 22 16 24 q14 -2 16 -20 q-6 4 -14 2 q-8 2 -18 -6 z" fill="#fff"/>
+    <ellipse cx="76" cy="55" rx="7" ry="3.4" fill="#fff"/>
+    <circle cx="80" cy="51.5" r="3.2" fill="#e8907e"/>
+    <circle cx="76" cy="44.5" r="1.8" fill="#1d1d1f"/>
+    <path d="M73 41.5 q3 -2 6 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="51" r="3" fill="#f2a7a0" opacity=".6"/>
+
+    <!-- bonnet (pointe tombante vers l'arrière) -->
+    <path d="M55 37 q2 -22 24 -18 q8 3 8 15 z" fill="#c8202f"/>
+        <path d="M62 21 q-10 -4 -12 4" stroke="#c8202f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <rect x="53" y="32" width="36" height="7" rx="3.5" fill="#fff"/>
+    <circle class="pompon" cx="50" cy="27" r="5" fill="#fff"/>
+  </g>
+
+  <!-- jambe avant -->
+  <g class="jambe-a">
+    <rect x="54" y="100" width="12" height="32" rx="5" fill="#b01c28"/>
+    <path d="M52 130 h18 a6 6 0 0 1 6 6 v3 h-24 z" fill="#2a2a2c"/>
+  </g>
+
+  <!-- bras avant -->
+  <g class="bras">
+    <rect x="68" y="68" width="12" height="28" rx="6" fill="#b01c28"/>
+    <rect x="67" y="91" width="14" height="6" rx="3" fill="#fff"/>
+    <circle cx="74" cy="101" r="6" fill="#1d1d1f"/>
+  </g>
+</svg>

@@ -8,6 +8,8 @@
   --or: #d9a521;
   --creme: hsla(42, 80%, 98%, .93);
   --creme-2: #fffaf0;
+  --panneau: #fdf8ee;
+  --sucre-orge: repeating-linear-gradient(-45deg, #d62839 0 9px, #fff 9px 18px);
   --bord: #ecdcb8;
   --texte: #1f3a2a;
   --texte-2: #5d7262;
@@ -45,10 +47,10 @@ body {
 }
 
 .sidebar, .contenu {
-  background: var(--creme);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--bord);
-  border-radius: 20px;
+  /* bordure en sucre d'orge */
+  border: 7px solid transparent;
+  background: linear-gradient(var(--panneau), var(--panneau)) padding-box, var(--sucre-orge) border-box;
+  border-radius: 22px;
   padding: 15px;
   box-shadow: var(--shadow-1);
 }
@@ -189,7 +191,8 @@ h2::after {
   left: 0;
   width: 30px;
   height: 3px;
-  background: linear-gradient(to right, var(--rouge), var(--or));
+  background: repeating-linear-gradient(-45deg, var(--rouge) 0 5px, #fff 5px 9px);
+  box-shadow: 0 0 0 1px hsla(355, 70%, 40%, .25);
   border-radius: 3px;
 }
 
@@ -269,23 +272,6 @@ h2::after {
   text-shadow: 0 0 6px hsla(0, 0%, 100%, .6);
 }
 @keyframes tomber { to { transform: translateY(105vh) translateX(var(--derive)); } }
-
-/* le tas de neige en bas de page (bosses arrondies) */
-.decor::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 60px;
-  background:
-    radial-gradient(ellipse 18% 70% at 8% 100%, #fff 98%, transparent 100%),
-    radial-gradient(ellipse 22% 55% at 30% 100%, #f4f8f6 98%, transparent 100%),
-    radial-gradient(ellipse 20% 75% at 55% 100%, #fff 98%, transparent 100%),
-    radial-gradient(ellipse 24% 60% at 80% 100%, #f4f8f6 98%, transparent 100%),
-    radial-gradient(ellipse 16% 80% at 98% 100%, #fff 98%, transparent 100%);
-  filter: drop-shadow(0 -2px 6px hsla(150, 40%, 15%, .25));
-}
 
 /* Cartes cadeau */
 .carte {
@@ -395,10 +381,10 @@ button {
 /* Modales */
 dialog {
   margin: auto;
-  border: 1px solid var(--bord);
-  border-radius: 20px;
+  border: 6px solid transparent;
+  border-radius: 22px;
   padding: 1.6rem;
-  background: var(--creme-2);
+  background: linear-gradient(var(--creme-2), var(--creme-2)) padding-box, var(--sucre-orge) border-box;
   color: var(--texte);
   width: min(92vw, 400px);
   box-shadow: var(--shadow-5);
@@ -617,7 +603,6 @@ dialog.detail {
   .boule-2, .boule-4, .boule-5, .pomme-2, .pomme-4, .pomme-5 { display: none; }
   .boule-1, .boule-3 { width: 38px; }
   .pomme-1, .pomme-3 { width: 60px; }
-  .decor::after { height: 36px; }
 }
 
 /* Molette de chargement dans les boutons */
@@ -634,3 +619,122 @@ dialog.detail {
 @keyframes tourne { to { transform: rotate(360deg); } }
 button[aria-busy="true"] { cursor: progress; opacity: .9; }
 button:disabled { cursor: progress; }
+
+/* ===== Décor : guirlande, étoiles, sol enneigé, Père Noël ===== */
+.guirlande {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M0 2 Q30 26 60 2' fill='none' stroke='%23163f28' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+.ampoule {
+  position: absolute;
+  top: 12px;
+  width: 9px;
+  height: 14px;
+  margin-left: -4.5px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c);
+  box-shadow: 0 0 10px 2px var(--c);
+  animation: scintille 2s ease-in-out infinite;
+}
+.ampoule::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #3a3a3a;
+}
+@keyframes scintille { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: 0 0 3px 0 var(--c); } }
+
+.etoile {
+  position: absolute;
+  color: #fff3b0;
+  text-shadow: 0 0 8px #ffe680;
+  animation: briller 3s ease-in-out infinite;
+}
+@keyframes briller { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+
+.sol {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sol::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  background:
+    radial-gradient(ellipse 18% 70% at 8% 100%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 22% 55% at 30% 100%, #f4f8f6 98%, transparent 100%),
+    radial-gradient(ellipse 20% 75% at 55% 100%, #fff 98%, transparent 100%),
+    radial-gradient(ellipse 24% 60% at 80% 100%, #f4f8f6 98%, transparent 100%),
+    radial-gradient(ellipse 16% 80% at 98% 100%, #fff 98%, transparent 100%),
+    linear-gradient(transparent 60%, #fff 60%);
+  filter: drop-shadow(0 -2px 5px hsla(150, 40%, 15%, .25));
+}
+.sapin { position: absolute; bottom: 14px; z-index: 1; }
+.sapin-1 { left: 1%; width: 70px; }
+.sapin-2 { left: 6%; width: 46px; }
+.sapin-3 { right: 2%; width: 78px; }
+
+.pere-noel {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 92px;
+  z-index: 2;
+  animation: promenade 38s linear infinite;
+}
+@keyframes promenade {
+  from { transform: translateX(-120px); }
+  to   { transform: translateX(calc(100vw + 20px)); }
+}
+
+/* la fin de la liste n'est jamais cachée par la neige */
+.page { padding-bottom: 70px; }
+
+/* Avatars des personnes */
+.icon-box { width: 44px; height: 44px; border-radius: 50%; }
+.icon-box.avec-avatar { background: var(--bord); padding: 0; overflow: hidden; }
+.icon-box.avec-avatar::before { background: var(--blanc); }
+.icon-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.personne.actif .icon-box.avec-avatar { box-shadow: 0 0 0 3px var(--rouge), var(--shadow-1); }
+.avatar-titre {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: -.4em;
+  margin-right: .35em;
+  background: var(--blanc);
+  box-shadow: 0 0 0 3px var(--rouge);
+}
+
+@media (max-width: 579px) {
+  .sidebar, .contenu { border-width: 5px; }
+  dialog { border-width: 5px 5px 0; }
+  .guirlande .ampoule:nth-child(even) { display: none; }
+  .sol { height: 90px; }
+  .sapin-1 { width: 46px; } .sapin-2 { display: none; } .sapin-3 { width: 50px; }
+  .pere-noel { width: 62px; bottom: 10px; animation-duration: 22s; }
+  .page { padding-bottom: 50px; }
+  .icon-box { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pere-noel { animation: none; left: 12%; }
+  .ampoule, .etoile { animation: none; }
+}

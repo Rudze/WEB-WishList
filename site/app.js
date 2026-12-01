@@ -95,7 +95,13 @@ async function init() {
     a.href = '#' + encodeURIComponent(n)
     a.dataset.nom = n
     a.innerHTML = '<span class="icon-box"></span><span class="personne-info"><span class="personne-titre">Liste de</span><span class="personne-nom"></span></span>'
-    a.querySelector('.icon-box').textContent = n.charAt(0).toUpperCase()
+    const box = a.querySelector('.icon-box')
+    box.textContent = n.charAt(0).toUpperCase()
+    // Avatar de la personne (site/assets/avatars/<nom>.png), sinon on garde l'initiale
+    const av = new Image()
+    av.alt = ''
+    av.onload = () => { box.textContent = ''; box.classList.add('avec-avatar'); box.appendChild(av) }
+    av.src = `assets/avatars/${encodeURIComponent(n)}.png`
     a.querySelector('.personne-nom').textContent = joli(n)
     nav.appendChild(a)
   }
@@ -118,7 +124,13 @@ async function afficherListe(nom) {
   document.querySelectorAll('#nav a').forEach((a) =>
     a.classList.toggle('actif', a.dataset.nom === nom))
 
-  $('#titre').textContent = `La liste de ${joli(nom)}`
+  const titre = $('#titre')
+  titre.textContent = `La liste de ${joli(nom)}`
+  const img = new Image()
+  img.className = 'avatar-titre'
+  img.alt = ''
+  img.onload = () => { if (listeCourante === nom) titre.prepend(img) }
+  img.src = `assets/avatars/${encodeURIComponent(nom)}.png`
   $('#info').textContent = 'Chargement…'
   $('#cadeaux').innerHTML = ''
   $('#barre-admin').hidden = !motDePasse
@@ -568,7 +580,38 @@ async function supprimer(c, index, bouton) {
 }
 
 // Neige qui tombe
+function guirlande() {
+  const g = document.createElement('div')
+  g.className = 'guirlande'
+  const couleurs = ['#ff4d5a', '#ffd24d', '#4dd2ff', '#7dff8a', '#ff8ad8']
+  const n = Math.ceil(innerWidth / 60) + 1
+  for (let i = 0; i < n; i++) {
+    const a = document.createElement('span')
+    a.className = 'ampoule'
+    a.style.left = (30 + i * 60) + 'px'
+    a.style.setProperty('--c', couleurs[i % couleurs.length])
+    a.style.animationDelay = (-(i % 5) * .4) + 's'
+    g.appendChild(a)
+  }
+  $('#decor').appendChild(g)
+}
+
+function etoiles() {
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('span')
+    e.className = 'etoile'
+    e.textContent = '✦'
+    e.style.left = Math.random() * 100 + 'vw'
+    e.style.top = (6 + Math.random() * 45) + 'vh'
+    e.style.fontSize = (Math.random() * 8 + 8) + 'px'
+    e.style.animationDelay = (-Math.random() * 3) + 's'
+    $('#decor').appendChild(e)
+  }
+}
+
 function neige() {
+  guirlande()
+  etoiles()
   const zone = $('#decor')
   const n = matchMedia('(max-width: 600px)').matches ? 35 : 70
   for (let i = 0; i < n; i++) {
