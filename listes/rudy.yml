@@ -1,7 +1,3 @@
-- nom: Ceinture de force 10 mm
-  lien: https://www.example.com/
-  image: images/rudy/ceinture.jpg
-  reserve: false
 - nom: Pop Pokémon
   reserve: false
 - nom: ColorCluster
