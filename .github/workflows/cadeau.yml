@@ -72,9 +72,9 @@ jobs:
           for v in "$G_NOM" "$G_T2" "$G_T3" "$G_LIEN" "$G_IMAGE"; do
             if printf '%s' "$v" | grep -q '[[:cntrl:]]'; then echo "caractère interdit"; exit 1; fi
           done
-          [ -z "$G_LIEN" ] || echo "$G_LIEN" | grep -qE '^https?://[^[:space:]]{1,490}$' || { echo "lien invalide"; exit 1; }
+          [ -z "$G_LIEN" ] || echo "$G_LIEN" | grep -qE '^https?://[^[:space:]]{1,2000}$' || { echo "lien invalide"; exit 1; }
           # image : URL externe, ou fichier déposé par le Worker dans images/<liste>/
-          [ -z "$G_IMAGE" ] || echo "$G_IMAGE" | grep -qE '^https?://[^[:space:]]{1,490}$' \
+          [ -z "$G_IMAGE" ] || echo "$G_IMAGE" | grep -qE '^https?://[^[:space:]]{1,2000}$' \
             || echo "$G_IMAGE" | grep -qE "^images/${G_LISTE}/[A-Za-z0-9_-]{1,80}\.(jpg|jpeg|png|webp|gif)$" \
             || { echo "image invalide"; exit 1; }
 

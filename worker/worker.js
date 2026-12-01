@@ -14,7 +14,7 @@
 
 const LISTE = /^[A-Za-z0-9_-]{1,30}$/
 const INDEX = /^\d{1,3}$/
-const URL_OK = /^https?:\/\/\S{1,490}$/
+const URL_OK = /^https?:\/\/\S{1,2000}$/
 const CTRL = /[\u0000-\u001f\u007f]/
 const B64_JPEG = /^\/9j\/[A-Za-z0-9+/]+=*$/
 const MAX_IMAGE = 3_000_000   // ~2,2 Mo une fois décodée
@@ -82,8 +82,9 @@ export default {
 
       if (action === 'ajouter' || action === 'modifier') {
         const imageOk = (v) => optionnel(v, URL_OK) || (action === 'modifier' && IMAGE_LOCALE(b.liste).test(v))
-        if (!optionnel(b.lien, URL_OK) || !imageOk(b.image) ||
-            !texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Requête invalide', 400)
+        if (!optionnel(b.lien, URL_OK)) return rep('Lien invalide (il doit commencer par http:// ou https://)', 400)
+        if (!imageOk(b.image)) return rep("URL d'image invalide", 400)
+        if (!texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Titre 2 ou 3 trop long (150 caractères max)', 400)
         if (action === 'modifier' && (!INDEX.test(String(b.index ?? '')) || !texte(b.ancienNom, 100))) {
           return rep('Requête invalide', 400)
         }
@@ -92,7 +93,7 @@ export default {
         if (b.imageData) {
           // Image déposée depuis la page : on la commit dans images/<liste>/
           if (typeof b.imageData !== 'string' || b.imageData.length > MAX_IMAGE || !B64_JPEG.test(b.imageData)) {
-            return rep('Image invalide', 400)
+            return rep('Image invalide ou trop lourde', 400)
           }
           image = `images/${b.liste}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`
           const up = await gh(env, `contents/${image}`, {
@@ -101,8 +102,11 @@ export default {
             branch: 'main',
           }, 'PUT')
           if (!up.ok) {
-            console.log('GitHub upload error', up.status, await up.text())
-            return rep('Erreur GitHub (image)', 502)
+            const detail = await up.text()
+            console.log('GitHub upload error', up.status, detail)
+            return rep(up.status === 403 || up.status === 404
+              ? "GitHub refuse l'envoi de l'image : le token du Worker doit avoir le droit Contents en lecture/écriture"
+              : `Erreur GitHub pendant l'envoi de l'image (${up.status})`, 502)
           }
         }
 
@@ -125,8 +129,9 @@ export default {
     const r = await gh(env, `actions/workflows/${workflow}/dispatches`, { ref: 'main', inputs })
 
     if (!r.ok) {
-      console.log('GitHub error', r.status, await r.text())
-      return rep('Erreur GitHub', 502)
+      const detail = await r.text()
+      console.log('GitHub error', r.status, detail)
+      return rep(`Erreur GitHub (${r.status}) : ${detail.slice(0, 200)}`, 502)
     }
     return rep('OK')
   },

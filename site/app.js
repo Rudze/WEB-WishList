@@ -31,14 +31,26 @@ async function charger(url) {
   return r.json()
 }
 
+let derniereErreur = ''   // message renvoyé par le Worker, affiché dans les erreurs
+
 async function envoyer(corps) {
-  const r = await fetch(WORKER_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(corps),
-  })
+  derniereErreur = ''
+  let r
+  try {
+    r = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+    })
+  } catch {
+    derniereErreur = 'pas de connexion au serveur'
+    return 0
+  }
+  if (!r.ok) derniereErreur = (await r.text().catch(() => '')).slice(0, 250)
   return r.status
 }
+
+const avecDetail = (msg) => derniereErreur ? `${msg} ${derniereErreur}` : msg
 
 let toastTimer
 function toast(msg, erreur = false) {
@@ -328,7 +340,7 @@ $('#form-connexion').onsubmit = async (e) => {
   let status
   try { status = await envoyer({ action: 'connexion', motDePasse: mdp }) } catch {}
   if (status === 401) { $('#erreur-connexion').hidden = false; return }
-  if (status !== 200) { toast('Connexion impossible, réessaie plus tard.', true); return }
+  if (status !== 200) { toast(avecDetail('Connexion impossible :'), true); return }
 
   motDePasse = mdp
   sessionStorage.setItem(MDP_KEY, mdp)
@@ -358,8 +370,25 @@ let imageDeposee = null
 let edition = null        // null = ajout, sinon { index, ancienNom, ancienImage }
 
 // Redimensionne (1200 px max) et compresse en JPEG pour garder le repo léger
+async function lireImage(fichier) {
+  try {
+    return await createImageBitmap(fichier)
+  } catch {
+    // repli : on passe par une balise <img>, qui lit tout ce que le navigateur sait afficher
+    const url = URL.createObjectURL(fichier)
+    try {
+      const img = new Image()
+      img.src = url
+      await img.decode()
+      return img
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
+  }
+}
+
 async function compresser(fichier) {
-  const bitmap = await createImageBitmap(fichier)
+  const bitmap = await lireImage(fichier)
   const echelle = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * echelle)
@@ -385,7 +414,7 @@ function majDepot() {
 }
 
 async function choisirFichier(fichier) {
-  if (!fichier || !fichier.type.startsWith('image/')) {
+  if (!fichier || (fichier.type && !fichier.type.startsWith('image/'))) {
     toast('Ce fichier n\'est pas une image.', true)
     return
   }
@@ -393,7 +422,7 @@ async function choisirFichier(fichier) {
   try {
     imageDeposee = await compresser(fichier)
   } catch {
-    toast('Impossible de lire cette image.', true)
+    toast("Impossible de lire cette image (format non pris en charge par ce navigateur). Essaie en JPG ou PNG.", true)
   }
   $('#depot-texte').textContent = '📁 Dépose une image ici ou clique pour choisir'
   majDepot()
@@ -403,13 +432,28 @@ const depot = $('#depot')
 depot.onclick = (e) => { if (e.target.id !== 'retirer-image') $('#ajout-fichier').click() }
 depot.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#ajout-fichier').click() } }
 $('#ajout-fichier').onchange = (e) => choisirFichier(e.target.files[0])
-depot.ondragover = (e) => { e.preventDefault(); depot.classList.add('survol') }
-depot.ondragleave = () => depot.classList.remove('survol')
-depot.ondrop = (e) => {
+// Glisser-déposer : on empêche partout le navigateur d'ouvrir le fichier à la place du site,
+// et on accepte l'image lâchée n'importe où quand le formulaire est ouvert
+const formulaireOuvert = () => $('#modal-ajout').open
+addEventListener('dragover', (e) => {
+  e.preventDefault()
+  if (formulaireOuvert()) { e.dataTransfer.dropEffect = 'copy'; depot.classList.add('survol') }
+  else e.dataTransfer.dropEffect = 'none'
+})
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) depot.classList.remove('survol') })
+addEventListener('drop', (e) => {
   e.preventDefault()
   depot.classList.remove('survol')
-  choisirFichier(e.dataTransfer.files[0])
-}
+  if (!formulaireOuvert()) return
+  const fichier = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith('image/')) || e.dataTransfer?.files?.[0]
+  if (fichier) choisirFichier(fichier)
+})
+// Coller une image (Cmd+V / Ctrl+V) dans le formulaire
+addEventListener('paste', (e) => {
+  if (!formulaireOuvert()) return
+  const fichier = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith('image/'))
+  if (fichier) { e.preventDefault(); choisirFichier(fichier) }
+})
 $('#retirer-image').onclick = () => {
   imageDeposee = null
   $('#ajout-fichier').value = ''
@@ -460,7 +504,7 @@ $('#form-ajout').onsubmit = async (e) => {
   } catch {}
   bouton.disabled = false
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); $('#modal-ajout').close(); deconnecter(); return }
-  if (status !== 200) { toast(edition ? "La modification n'a pas pu être envoyée." : "L'ajout n'a pas pu être envoyé.", true); return }
+  if (status !== 200) { toast(avecDetail(edition ? 'Modification impossible :' : 'Ajout impossible :'), true); return }
 
   const a = lireAttente()
   const enAttente = { ...cadeau, image: imageDeposee?.apercu || cadeau.image }
@@ -489,7 +533,7 @@ async function supprimer(c, index) {
   let status
   try { status = await envoyer({ action: 'supprimer', motDePasse, liste: listeCourante, index, nom: c.nom }) } catch {}
   if (status === 401) { toast('Session expirée, reconnecte-toi.', true); deconnecter(); return }
-  if (status !== 200) { toast("La suppression n'a pas pu être envoyée.", true); return }
+  if (status !== 200) { toast(avecDetail('Suppression impossible :'), true); return }
 
   const a = lireAttente()
   a.suppressions[`${listeCourante}/${index}`] = c.nom
