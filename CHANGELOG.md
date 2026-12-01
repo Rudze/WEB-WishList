@@ -1,3 +1,9 @@
+## [1.1.11](https://github.com/Rudze/WEB-WishList/compare/v1.1.10...v1.1.11) (2026-12-01)
+
+### Bug Fixes
+
+* annulation d'une réservation (par la personne qui a réservé ou par l'admin) ([41b8573](https://github.com/Rudze/WEB-WishList/commit/41b8573c830debd71364af9e5043718c36ae9b3f))
+
 ## [1.1.10](https://github.com/Rudze/WEB-WishList/compare/v1.1.9...v1.1.10) (2026-12-01)
 
 ### Bug Fixes
