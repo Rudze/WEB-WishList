@@ -14,8 +14,10 @@
   reserve: true
   titre2: test1
   titre3: test2
-- nom: Tente instantanée  2 p Fresh & Black
+- nom: Tente instantanée
   reserve: false
+  titre2: 2 p Fresh & Black
+  titre3: Décathlon
 - nom: Verni semi-permanent
   titre2: Andreia
   reserve: false
