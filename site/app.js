@@ -159,7 +159,7 @@ async function afficherListe(nom) {
     const c = cadeaux[i]
     const pareil = (k) => (c?.[k] || '') === (m[k] || '')
     const imageFaite = m.image.startsWith('data:') ? (c?.image || '') !== m.ancienImage : pareil('image')
-    const appliquee = c && ['nom', 'titre2', 'titre3', 'lien'].every(pareil) && imageFaite
+    const appliquee = c && ['nom', 'titre2', 'titre3', 'lien', 'cadrage'].every(pareil) && imageFaite
     if (appliquee || c?.nom !== m.ancienNom) delete a.modifs[cle]
   }
   if (a.ajouts[nom]) {
@@ -196,6 +196,11 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
   img.loading = 'lazy'
   img.onerror = () => { img.src = 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><text x="2" y="2" font-size="1.3" text-anchor="middle">🎁</text></svg>') }
+
+  const cadre = document.createElement('div')
+  cadre.className = 'cadre'
+  cadre.appendChild(img)
+  if (c.cadrage) appliquerCadrage(img, c.cadrage)
 
   const corps = document.createElement('div')
   corps.className = 'corps'
@@ -267,7 +272,7 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
   }
 
   corps.appendChild(bas)
-  div.append(img, corps)
+  div.append(cadre, corps)
 
   // Clic sur la carte (hors boutons et liens) : on l'ouvre en grand
   const reserver = bas.querySelector('button') ? () => ouvrirResa(c, index) : null
@@ -278,6 +283,23 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
   div.onclick = (e) => { if (!e.target.closest('button, a')) ouvrir() }
   div.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === div) { e.preventDefault(); ouvrir() } }
   return div
+}
+
+// ----- Cadrage d'une image : "x y zoom" (x, y en % ; zoom de 1 à 3) -----
+function lireCadrage(txt) {
+  const [x, y, z] = String(txt || '').split(' ').map(Number)
+  const ok = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def)
+  return { x: ok(x, 0, 100, 50), y: ok(y, 0, 100, 50), z: ok(z, 1, 3, 1) }
+}
+function ecrireCadrage({ x, y, z }) {
+  if (Math.round(x) === 50 && Math.round(y) === 50 && z < 1.01) return ''   // cadrage par défaut : on n'enregistre rien
+  return `${Math.round(x)} ${Math.round(y)} ${z.toFixed(2)}`
+}
+function appliquerCadrage(img, cadrage) {
+  const { x, y, z } = typeof cadrage === 'string' ? lireCadrage(cadrage) : cadrage
+  img.style.objectPosition = `${x}% ${y}%`
+  img.style.transformOrigin = `${x}% ${y}%`
+  img.style.transform = z > 1 ? `scale(${z})` : ''
 }
 
 // ----- Vue détaillée d'un cadeau -----
@@ -439,12 +461,59 @@ async function compresser(fichier) {
   return { base64: dataUrl.split(',')[1], apercu: dataUrl }
 }
 
+let cadrage = { x: 50, y: 50, z: 1 }
+
 function majDepot() {
-  $('#apercu').hidden = !imageDeposee
+  $('#apercu').hidden = true   // l'aperçu se fait dans le cadre de cadrage
   $('#retirer-image').hidden = !imageDeposee
-  $('#depot-texte').hidden = !!imageDeposee
-  if (imageDeposee) $('#apercu').src = imageDeposee.apercu
+  $('#depot-texte').textContent = imageDeposee
+    ? "📁 Changer d'image (dépose ou clique)"
+    : '📁 Dépose une image ici ou clique pour choisir'
   $('#ajout-image').disabled = !!imageDeposee
+  majCadrage()
+}
+
+// Affiche le cadre de cadrage dès qu'il y a une image (déposée, existante ou URL)
+function majCadrage() {
+  const src = imageDeposee?.apercu || ($('#ajout-image').value.trim().match(/^https?:\/\/\S+$/) || [])[0] || ''
+  $('#cadrage-zone').hidden = !src
+  const img = $('#cadre-img')
+  if (src && img.getAttribute('src') !== src) img.src = src
+  $('#zoom').value = cadrage.z
+  appliquerCadrage(img, cadrage)
+}
+
+$('#ajout-image').addEventListener('input', majCadrage)
+$('#zoom').addEventListener('input', (e) => { cadrage.z = Number(e.target.value); majCadrage() })
+$('#cadrage-reset').onclick = () => { cadrage = { x: 50, y: 50, z: 1 }; majCadrage() }
+
+// Glisser l'image dans le cadre (souris et doigt)
+{
+  const cadreEd = $('#cadre-edition')
+  let depart = null
+  cadreEd.addEventListener('pointerdown', (e) => {
+    depart = { px: e.clientX, py: e.clientY, x: cadrage.x, y: cadrage.y }
+    cadreEd.setPointerCapture(e.pointerId)
+    cadreEd.classList.add('saisi')
+  })
+  cadreEd.addEventListener('pointermove', (e) => {
+    if (!depart) return
+    const r = cadreEd.getBoundingClientRect()
+    // glisser vers la droite montre la partie gauche de l'image : x diminue
+    const k = 100 / cadrage.z
+    cadrage.x = Math.min(100, Math.max(0, depart.x - (e.clientX - depart.px) / r.width * k * 1.5))
+    cadrage.y = Math.min(100, Math.max(0, depart.y - (e.clientY - depart.py) / r.height * k * 1.5))
+    appliquerCadrage($('#cadre-img'), cadrage)
+  })
+  const fin = () => { depart = null; cadreEd.classList.remove('saisi') }
+  cadreEd.addEventListener('pointerup', fin)
+  cadreEd.addEventListener('pointercancel', fin)
+  // molette = zoom
+  cadreEd.addEventListener('wheel', (e) => {
+    e.preventDefault()
+    cadrage.z = Math.min(3, Math.max(1, cadrage.z - e.deltaY * 0.002))
+    majCadrage()
+  }, { passive: false })
 }
 
 async function choisirFichier(fichier) {
@@ -455,6 +524,7 @@ async function choisirFichier(fichier) {
   $('#depot-texte').textContent = '⏳ Préparation de l\'image…'
   try {
     imageDeposee = await compresser(fichier)
+    cadrage = { x: 50, y: 50, z: 1 }
   } catch {
     toast("Impossible de lire cette image (format non pris en charge par ce navigateur). Essaie en JPG ou PNG.", true)
   }
@@ -490,6 +560,7 @@ addEventListener('paste', (e) => {
 })
 $('#retirer-image').onclick = () => {
   imageDeposee = null
+  cadrage = { x: 50, y: 50, z: 1 }
   $('#ajout-fichier').value = ''
   majDepot()
 }
@@ -501,6 +572,8 @@ function ouvrirFormulaire(c = null, index = null) {
   $('#bouton-form').textContent = c ? 'Enregistrer 💾' : 'Ajouter 🎁'
 
   imageDeposee = null
+  cadrage = lireCadrage(c?.cadrage)
+  $('#cadre-img').removeAttribute('src')
   if (c) {
     $('#ajout-nom').value = c.nom || ''
     $('#ajout-titre2').value = c.titre2 || ''
@@ -524,6 +597,7 @@ $('#form-ajout').onsubmit = async (e) => {
     lien: $('#ajout-lien').value.trim(),
     image: imageDeposee?.existante || (imageDeposee ? '' : $('#ajout-image').value.trim()),
   }
+  cadeau.cadrage = cadeau.image || imageDeposee ? ecrireCadrage(cadrage) : ''
   if (!cadeau.nom) return
 
   const bouton = e.submitter || $('#form-ajout [type=submit]')

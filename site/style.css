@@ -292,13 +292,17 @@ h2::after {
 
 @keyframes apparition { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-.carte img {
-  width: 100%;
+.cadre {
   aspect-ratio: 4 / 3;
-  object-fit: cover;
   border-radius: 14px;
+  overflow: hidden;
   background: var(--creme-2);
-  transition: transform var(--transition);
+}
+.cadre img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .carte .corps {
@@ -576,7 +580,7 @@ dialog.detail {
   .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .carte { padding: 7px; border-radius: 16px; }
   .carte:hover { transform: none; }
-  .carte img { border-radius: 11px; }
+  .carte .cadre { border-radius: 11px; }
   .carte .corps { padding: 9px 3px 2px; gap: .35rem; }
   .carte h3 { font-size: 14px; line-height: 1.3; }
   .carte .titre2 { font-size: 12px; margin-top: 0; }
@@ -738,3 +742,32 @@ button:disabled { cursor: progress; }
   .pere-noel { animation: none; left: 12%; }
   .ampoule, .etoile { animation: none; }
 }
+
+/* Éditeur de cadrage (formulaire) */
+.cadrage { margin-top: .4rem; }
+.cadrage .aide { color: var(--muted); font-weight: 300; }
+.cadre-edition {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border: 2px solid var(--bord);
+}
+.cadre-edition.saisi { cursor: grabbing; border-color: var(--rouge); }
+.cadre-edition img { pointer-events: none; }
+/* repères des tiers pour aider à placer */
+.cadre-edition::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - .5px), hsla(0,0%,100%,.55) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), hsla(0,0%,100%,.55) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+    linear-gradient(180deg, transparent calc(33.33% - .5px), hsla(0,0%,100%,.55) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), hsla(0,0%,100%,.55) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.cadre-edition:hover::after, .cadre-edition.saisi::after { opacity: 1; }
+.cadrage-outils { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; }
+.cadrage-outils input[type=range] { flex: 1; accent-color: var(--rouge); padding: 0; border: none; background: none; }
+.cadrage-outils .secondaire { width: auto; padding: 8px 14px; font-size: 13px; }

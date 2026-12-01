@@ -34,6 +34,10 @@ on:
       image:
         required: false
         type: string
+      cadrage:
+        description: "position de l'image : x y zoom"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -64,6 +68,7 @@ jobs:
           G_T3: ${{ inputs.titre3 }}
           G_LIEN: ${{ inputs.lien }}
           G_IMAGE: ${{ inputs.image }}
+          G_CADRAGE: ${{ inputs.cadrage }}
         run: |
           set -e
           echo "$G_LISTE" | grep -qE '^[A-Za-z0-9_-]{1,30}$' || { echo "liste invalide"; exit 1; }
@@ -78,6 +83,8 @@ jobs:
             || echo "$G_IMAGE" | grep -qE "^images/${G_LISTE}/[A-Za-z0-9_-]{1,80}\.(jpg|jpeg|png|webp|gif)$" \
             || { echo "image invalide"; exit 1; }
 
+          [ -z "$G_CADRAGE" ] || echo "$G_CADRAGE" | grep -qE '^[0-9]{1,3} [0-9]{1,3} [1-3](\.[0-9]{1,2})?$' || { echo "cadrage invalide"; exit 1; }
+
           F="listes/${G_LISTE}.yml"
           [ -f "$F" ] || { echo "$F introuvable"; exit 1; }
 
@@ -85,7 +92,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           if [ "$G_ACTION" = "ajouter" ]; then
-            yq -i '. = ((. // []) + [{"nom": strenv(G_NOM), "titre2": strenv(G_T2), "titre3": strenv(G_T3), "lien": strenv(G_LIEN), "image": strenv(G_IMAGE), "reserve": false}])' "$F"
+            yq -i '. = ((. // []) + [{"nom": strenv(G_NOM), "titre2": strenv(G_T2), "titre3": strenv(G_T3), "lien": strenv(G_LIEN), "image": strenv(G_IMAGE), "cadrage": strenv(G_CADRAGE), "reserve": false}])' "$F"
             # on retire les champs laissés vides
             yq -i '.[-1] |= with_entries(select(.value != ""))' "$F"
             git commit -am "chore: ajout cadeau ${G_LISTE}"
@@ -105,7 +112,7 @@ jobs:
               # on garde l'état de réservation, on remplace le reste
               yq -i 'env(G_INDEX) as $i
                 | .[$i].nom = strenv(G_NOM) | .[$i].titre2 = strenv(G_T2) | .[$i].titre3 = strenv(G_T3)
-                | .[$i].lien = strenv(G_LIEN) | .[$i].image = strenv(G_IMAGE)
+                | .[$i].lien = strenv(G_LIEN) | .[$i].image = strenv(G_IMAGE) | .[$i].cadrage = strenv(G_CADRAGE)
                 | .[$i] |= with_entries(select(.value != ""))' "$F"
               MSG="chore: modification cadeau ${G_LISTE} #${G_INDEX}"
             else

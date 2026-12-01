@@ -120,6 +120,16 @@
       </div>
       <input id="ajout-image" type="url" maxlength="2000" placeholder="… ou colle l'URL d'une image">
 
+      <div id="cadrage-zone" class="cadrage" hidden>
+        <label>Cadrage <span class="aide">(glisse l'image pour la placer)</span></label>
+        <div id="cadre-edition" class="cadre cadre-edition"><img id="cadre-img" alt="" draggable="false"></div>
+        <div class="cadrage-outils">
+          <span aria-hidden="true">🔍</span>
+          <input id="zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+          <button type="button" id="cadrage-reset" class="secondaire">Recentrer</button>
+        </div>
+      </div>
+
       <div class="actions">
         <button type="button" class="secondaire" data-fermer>Annuler</button>
         <button type="submit" id="bouton-form" class="principal">Ajouter 🎁</button>

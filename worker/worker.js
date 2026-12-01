@@ -24,6 +24,7 @@ const MAX_IMAGE = 3_000_000   // ~2,2 Mo une fois décodée
 
 const texte = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !CTRL.test(v)
 const optionnel = (v, re) => v === undefined || v === '' || (typeof v === 'string' && re.test(v))
+const CADRAGE = /^\d{1,3} \d{1,3} [1-3](\.\d{1,2})?$/   // "x y zoom"
 const IMAGE_LOCALE = (liste) => new RegExp(`^images/${liste}/[A-Za-z0-9_-]{1,80}\\.(jpg|jpeg|png|webp|gif)$`)
 const texteOpt = (v, max) => v === undefined || v === '' || texte(v, max)
 
@@ -87,6 +88,7 @@ export default {
         const imageOk = (v) => optionnel(v, URL_OK) || (action === 'modifier' && IMAGE_LOCALE(b.liste).test(v))
         if (!optionnel(b.lien, URL_OK)) return rep('Lien invalide (il doit commencer par http:// ou https://)', 400)
         if (!imageOk(b.image)) return rep("URL d'image invalide", 400)
+        if (!optionnel(b.cadrage, CADRAGE)) return rep('Cadrage invalide', 400)
         if (!texteOpt(b.titre2, 150) || !texteOpt(b.titre3, 150)) return rep('Titre 2 ou 3 trop long (150 caract\u00e8res max)', 400)
         if (action === 'modifier' && (!INDEX.test(String(b.index ?? '')) || !texte(b.ancienNom, 100))) {
           return rep('Requ\u00eate invalide', 400)
@@ -117,7 +119,7 @@ export default {
         inputs = {
           action, liste: b.liste, nom: b.nom.trim(),
           titre2: (b.titre2 || '').trim(), titre3: (b.titre3 || '').trim(),
-          lien: b.lien || '', image,
+          lien: b.lien || '', image, cadrage: b.cadrage || '',
         }
         if (action === 'modifier') Object.assign(inputs, { index: String(b.index), ancien_nom: b.ancienNom })
       } else if (action === 'supprimer') {
