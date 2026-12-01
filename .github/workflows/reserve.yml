@@ -9,6 +9,19 @@ on:
       index:
         required: true
         type: string
+      action:
+        description: "reserver ou annuler"
+        required: false
+        type: string
+        default: reserver
+      jeton:
+        description: "empreinte SHA-256 du code secret de la personne qui réserve"
+        required: false
+        type: string
+      force:
+        description: "oui = annulation demandée par l'admin (vérifié par le Worker)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -29,10 +42,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - id: resa
-        name: Réserver le cadeau (anonyme)
+        name: Réserver / annuler (anonyme)
         env:
           GIFT_LISTE: ${{ inputs.liste }}
           GIFT_INDEX: ${{ inputs.index }}
+          GIFT_ACTION: ${{ inputs.action }}
+          GIFT_JETON: ${{ inputs.jeton }}
+          GIFT_FORCE: ${{ inputs.force }}
         run: |
           set -e
           echo "$GIFT_LISTE" | grep -qE '^[A-Za-z0-9_-]{1,30}$' || { echo "liste invalide"; exit 1; }
@@ -41,18 +57,41 @@ jobs:
           F="listes/${GIFT_LISTE}.yml"
           [ -f "$F" ] || { echo "$F introuvable"; exit 1; }
 
+          [ -z "$GIFT_JETON" ] || echo "$GIFT_JETON" | grep -qE '^[0-9a-f]{64}$' || { echo "jeton invalide"; exit 1; }
           ETAT=$(yq 'env(GIFT_INDEX) as $i | .[$i].reserve' "$F")
-          if [ "$ETAT" != "false" ]; then
-            echo "déjà réservé ou inexistant ($ETAT)"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
 
-          yq -i 'env(GIFT_INDEX) as $i | .[$i].reserve = true | del(.[$i].reserve_par)' "$F"
+          if [ "$GIFT_ACTION" = "annuler" ]; then
+            if [ "$ETAT" != "true" ]; then
+              echo "pas réservé ou inexistant ($ETAT)"
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            STOCKE=$(yq 'env(GIFT_INDEX) as $i | .[$i].jeton // ""' "$F")
+            if [ "$GIFT_FORCE" != "oui" ] && { [ -z "$GIFT_JETON" ] || [ "$STOCKE" != "$GIFT_JETON" ]; }; then
+              echo "code de réservation incorrect, rien à faire"
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            yq -i 'env(GIFT_INDEX) as $i | .[$i].reserve = false | del(.[$i].jeton)' "$F"
+            MSG="chore: annulation reservation ${GIFT_LISTE} #${GIFT_INDEX}"
+          else
+            NOM=$(yq 'env(GIFT_INDEX) as $i | .[$i].nom // ""' "$F")
+            # un cadeau sans champ "reserve" compte comme non réservé
+            if [ -z "$NOM" ] || [ "$ETAT" = "true" ]; then
+              echo "déjà réservé ou inexistant ($ETAT)"
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            yq -i 'env(GIFT_INDEX) as $i | .[$i].reserve = true | del(.[$i].reserve_par)' "$F"
+            if [ -n "$GIFT_JETON" ]; then
+              yq -i 'env(GIFT_INDEX) as $i | .[$i].jeton = strenv(GIFT_JETON)' "$F"
+            fi
+            MSG="chore: reservation ${GIFT_LISTE} #${GIFT_INDEX}"
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: reservation ${GIFT_LISTE} #${GIFT_INDEX}"
+          git commit -am "$MSG"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 

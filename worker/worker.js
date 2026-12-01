@@ -10,6 +10,8 @@
 //
 // Corps JSON attendu :
 //   { action: 'reserver',  liste, index }                               (public, anonyme)
+//   { action: 'annuler',   liste, index, jeton? , motDePasse? }                (annule une réservation :
+//                                                                         code secret de la personne, ou admin)
 //   { action: 'connexion', motDePasse }                                 (vérifie le mot de passe)
 //   { action: 'ajouter',   motDePasse, liste, nom, titre2?, titre3?, lien?, image? (URL), imageData? (JPEG base64) }
 //   { action: 'modifier',  motDePasse, liste, index, ancienNom, nom, titre2?, titre3?, lien?, image? (URL ou images/<liste>/…), imageData? }
@@ -38,6 +40,13 @@ const gh = (env, chemin, corps, method = 'POST') => fetch(`https://api.github.co
   },
   body: JSON.stringify(corps),
 })
+
+// Empreinte SHA-256 (hex) du code secret : seule l'empreinte est stockée dans le repo
+async function empreinte(txt) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt))
+  return [...new Uint8Array(h)].map((o) => o.toString(16).padStart(2, '0')).join('')
+}
+const JETON = /^[A-Za-z0-9-]{20,80}$/
 
 async function egal(a, b) {
   // comparaison à temps constant via hash
@@ -72,10 +81,17 @@ export default {
 
     let workflow, inputs
 
-    if (action === 'reserver') {
+    if (action === 'reserver' || action === 'annuler') {
       if (!LISTE.test(b.liste ?? '') || !INDEX.test(String(b.index ?? ''))) return rep('Requ\u00eate invalide', 400)
+      if (b.jeton !== undefined && !JETON.test(String(b.jeton))) return rep('Code de r\u00e9servation invalide', 400)
       workflow = 'reserve.yml'
-      inputs = { liste: b.liste, index: String(b.index) }
+      inputs = { liste: b.liste, index: String(b.index), action }
+      if (b.jeton) inputs.jeton = await empreinte(b.jeton)
+      if (action === 'annuler') {
+        const admin = !!env.ADMIN_PASSWORD && !!b.motDePasse && (await egal(b.motDePasse, env.ADMIN_PASSWORD))
+        if (!admin && !b.jeton) return rep('Mot de passe incorrect', 401)
+        if (admin) inputs.force = 'oui'
+      }
     } else {
       if (!env.ADMIN_PASSWORD || !(await egal(b.motDePasse ?? '', env.ADMIN_PASSWORD))) {
         return rep('Mot de passe incorrect', 401)

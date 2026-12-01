@@ -5,6 +5,18 @@ const WORKER_URL = 'https://wishlist.rudy-david.workers.dev'  // URL de ton Work
 const ATTENTE_KEY = 'wishlist-en-attente-v2'   // v2 : chaque action en attente est datée
 const ATTENTE_MAX = 5 * 60 * 1000              // au-delà de 5 min, on fait confiance au site publié   // actions envoyées mais pas encore visibles (le temps que la CI tourne)
 const MDP_KEY = 'wishlist-admin'
+// Mes réservations : { "liste/nom du cadeau": code secret } (reste dans ce navigateur uniquement)
+const MES_RESAS_KEY = 'wishlist-mes-reservations'
+const mesResas = {
+  lire() { try { return JSON.parse(localStorage.getItem(MES_RESAS_KEY)) || {} } catch { return {} } },
+  get(liste, nom) { return this.lire()[`${liste}/${nom}`] },
+  set(liste, nom, jeton) {
+    const m = this.lire()
+    if (jeton) m[`${liste}/${nom}`] = jeton
+    else delete m[`${liste}/${nom}`]
+    try { localStorage.setItem(MES_RESAS_KEY, JSON.stringify(m)) } catch {}
+  },
+}
 
 const $ = (s) => document.querySelector(s)
 const joli = (n) => n.charAt(0).toUpperCase() + n.slice(1)
@@ -21,7 +33,7 @@ let motDePasse = sessionStorage.getItem(MDP_KEY)
 function lireAttente() {
   let a
   try { a = JSON.parse(localStorage.getItem(ATTENTE_KEY)) } catch {}
-  return { resas: {}, ajouts: {}, suppressions: {}, modifs: {}, ...a }
+  return { resas: {}, ajouts: {}, suppressions: {}, modifs: {}, annulations: {}, ...a }
 }
 function ecrireAttente(a) {
   try { localStorage.setItem(ATTENTE_KEY, JSON.stringify(a)); return true } catch { return false }
@@ -153,6 +165,10 @@ async function afficherListe(nom) {
     const [l, i] = cle.split('/')
     if (perime(t) || (l === nom && cadeaux[i]?.reserve)) delete a.resas[cle]
   }
+  for (const [cle, t] of Object.entries(a.annulations)) {
+    const [l, i] = cle.split('/')
+    if (perime(t) || (l === nom && !cadeaux[i]?.reserve)) delete a.annulations[cle]
+  }
   for (const [cle, sup] of Object.entries(a.suppressions)) {
     const [l, i] = cle.split('/')
     if (perime(sup.t) || (l === nom && cadeaux[i]?.nom !== sup.nom)) delete a.suppressions[cle]
@@ -192,7 +208,7 @@ async function afficherListe(nom) {
   ajouts.forEach((c) => grille.appendChild(carte(c, null, false, true)))
 
   // Tant qu'une action est en attente ici, on revérifie toutes les 20 s (sans gêner une popup ouverte)
-  const enAttenteIci = ajouts.length || [a.resas, a.suppressions, a.modifs].some((o) => Object.keys(o).some((k) => k.startsWith(nom + '/')))
+  const enAttenteIci = ajouts.length || [a.resas, a.suppressions, a.modifs, a.annulations].some((o) => Object.keys(o).some((k) => k.startsWith(nom + '/')))
   clearTimeout(afficherListe.relance)
   if (enAttenteIci) {
     const relancer = () => {
@@ -259,8 +275,19 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
     badge('⏳ Ajout en cours…', true)
   } else if (modifEnAttente) {
     badge('⏳ Modification en cours…', true)
+  } else if (c.reserve && index !== null && lireAttente().annulations[`${listeCourante}/${index}`]) {
+    badge('⏳ Annulation en cours…', true)
   } else if (c.reserve) {
     badge('✔ Déjà réservé')
+    // La personne qui a réservé (code secret dans ce navigateur) ou l'admin peut annuler
+    if (mesResas.get(listeCourante, c.nom) || motDePasse) {
+      const annuler = document.createElement('button')
+      annuler.type = 'button'
+      annuler.className = 'annuler-resa'
+      annuler.textContent = mesResas.get(listeCourante, c.nom) ? '↩ Annuler ma réservation' : '↩ Retirer la réservation'
+      annuler.onclick = () => annulerResa(c, index, annuler)
+      bas.appendChild(annuler)
+    }
   } else if (resaEnAttente) {
     badge('⏳ Réservation en cours…', true)
   } else {
@@ -293,8 +320,10 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
   div.append(cadre, corps)
 
   // Clic sur la carte (hors boutons et liens) : on l'ouvre en grand
-  const reserver = bas.querySelector('button') ? () => ouvrirResa(c, index) : null
-  const ouvrir = () => ouvrirDetail(c, img.src, bas.querySelector('.badge'), reserver)
+  const reserver = bas.querySelector('button.principal') ? () => ouvrirResa(c, index) : null
+  const btnAnnuler = bas.querySelector('.annuler-resa')
+  const annuler = btnAnnuler ? { texte: btnAnnuler.textContent, faire: (b) => annulerResa(c, index, b) } : null
+  const ouvrir = () => ouvrirDetail(c, img.src, bas.querySelector('.badge'), reserver, annuler)
   div.tabIndex = 0
   div.setAttribute('role', 'button')
   div.setAttribute('aria-label', `Voir « ${c.nom} » en grand`)
@@ -321,7 +350,7 @@ function appliquerCadrage(img, cadrage) {
 }
 
 // ----- Vue détaillée d'un cadeau -----
-function ouvrirDetail(c, imageSrc, badge, reserver) {
+function ouvrirDetail(c, imageSrc, badge, reserver, annuler) {
   $('#detail-img').src = imageSrc
   $('#detail-img').alt = c.nom
   $('#detail-titre').textContent = c.nom
@@ -345,6 +374,14 @@ function ouvrirDetail(c, imageSrc, badge, reserver) {
     bas.appendChild(btn)
   } else if (badge) {
     bas.appendChild(badge.cloneNode(true))
+  }
+  if (annuler) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'annuler-resa'
+    b.textContent = annuler.texte
+    b.onclick = async () => { if (await annuler.faire(b)) $('#modal-detail').close() }
+    bas.appendChild(b)
   }
   $('#modal-detail').showModal()
 }
@@ -373,9 +410,10 @@ $('#form-resa').onsubmit = async (e) => {
 
   const bouton = e.submitter || $('#form-resa [type=submit]')
   enCours(bouton, true, 'Réservation…')
+  const jeton = crypto.randomUUID()   // code secret : permet d'annuler plus tard depuis ce navigateur
   let status
   try {
-    status = await envoyer({ action: 'reserver', liste: listeCourante, index: cadeauEnCours.index })
+    status = await envoyer({ action: 'reserver', liste: listeCourante, index: cadeauEnCours.index, jeton })
   } catch {}
   enCours(bouton, false)
   if (status !== 200) {
@@ -386,6 +424,7 @@ $('#form-resa').onsubmit = async (e) => {
   const a = lireAttente()
   a.resas[`${listeCourante}/${cadeauEnCours.index}`] = Date.now()
   ecrireAttente(a)
+  mesResas.set(listeCourante, cadeauEnCours.nom, jeton)
 
   $('#modal').close()
   toast('✅ Merci ! Ta réservation est bien enregistrée 🎁')
@@ -650,6 +689,34 @@ $('#form-ajout').onsubmit = async (e) => {
     ? '✅ Cadeau modifié, visible pour tous dans 1 à 2 minutes'
     : '✅ Cadeau ajouté, il sera visible pour tous dans 1 à 2 minutes')
   afficherListe(listeCourante)
+}
+
+// ----- Annulation d'une réservation -----
+async function annulerResa(c, index, bouton) {
+  const mienne = mesResas.get(listeCourante, c.nom)
+  const question = mienne
+    ? `Annuler ta réservation de « ${c.nom} » ? Le cadeau redeviendra disponible.`
+    : `Retirer la réservation de « ${c.nom} » ? Le cadeau redeviendra disponible.`
+  if (!confirm(question)) return false
+
+  enCours(bouton, true, 'Annulation…')
+  const status = await envoyer({
+    action: 'annuler', liste: listeCourante, index,
+    ...(mienne && { jeton: mienne }),
+    ...(motDePasse && { motDePasse }),
+  })
+  enCours(bouton, false)
+  if (status === 401) { toast('Session expirée, reconnecte-toi.', true); deconnecter(); return false }
+  if (status !== 200) { toast(avecDetail('Annulation impossible :'), true); return false }
+
+  mesResas.set(listeCourante, c.nom, null)
+  const a = lireAttente()
+  a.annulations[`${listeCourante}/${index}`] = Date.now()
+  delete a.resas[`${listeCourante}/${index}`]
+  ecrireAttente(a)
+  toast('↩ Réservation annulée, le cadeau sera de nouveau disponible dans 1 à 2 minutes')
+  afficherListe(listeCourante)
+  return true
 }
 
 // ----- Suppression -----
