@@ -27,6 +27,7 @@
 - nom: Carte cadeaux
   titre2: Mango, Zara
   reserve: false
+  image: images/caroline/1796159262605-2d3b0b77.jpg
 - nom: Lunette de running
   titre2: Decathlon
   reserve: true
