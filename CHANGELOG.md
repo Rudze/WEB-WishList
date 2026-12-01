@@ -1,3 +1,10 @@
+## [1.1.9](https://github.com/Rudze/WEB-WishList/compare/v1.1.8...v1.1.9) (2026-12-01)
+
+### Bug Fixes
+
+* cadrage des images (glisser pour placer + zoom) dans le formulaire ([268ce91](https://github.com/Rudze/WEB-WishList/commit/268ce9184aaa80c2e8c4a4bf9b802b9c5e2ea49a))
+* décor de Noël (Père Noël qui marche, guirlande, sapins, étoiles), bordures sucre d'orge et avatars ([56dcc6e](https://github.com/Rudze/WEB-WishList/commit/56dcc6eaadb574641d30ad757be0429b10f4d0cc))
+
 ## [1.1.8](https://github.com/Rudze/WEB-WishList/compare/v1.1.7...v1.1.8) (2026-12-01)
 
 ### Bug Fixes
