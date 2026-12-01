@@ -18,3 +18,5 @@
 - nom: Chargeur
   titre2: MacBook
   reserve: false
+- nom: Bras écran
+  reserve: false
