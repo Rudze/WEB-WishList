@@ -11,7 +11,7 @@
   titre2: Un peu cintrée
   titre3: Taille S
 - nom: Puy du fou
-  reserve: false
+  reserve: true
 - nom: Tente instantanée  2 p Fresh & Black
   reserve: false
 - nom: Verni semi-permanent
