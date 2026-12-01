@@ -1,3 +1,9 @@
+## [1.1.8](https://github.com/Rudze/WEB-WishList/compare/v1.1.7...v1.1.8) (2026-12-01)
+
+### Bug Fixes
+
+* molette de chargement sur les boutons et textes du Worker sans souci d'encodage ([be05118](https://github.com/Rudze/WEB-WishList/commit/be05118d7fb2723b893ca4677716f6b773b3604c))
+
 ## [1.1.7](https://github.com/Rudze/WEB-WishList/compare/v1.1.6...v1.1.7) (2026-12-01)
 
 ### Bug Fixes
