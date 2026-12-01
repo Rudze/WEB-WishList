@@ -332,21 +332,32 @@ function carte(c, index, resaEnAttente, ajoutEnAttente = false, modifEnAttente =
   return div
 }
 
-// ----- Cadrage d'une image : "x y zoom" (x, y en % ; zoom de 1 à 3) -----
+// ----- Cadrage d'une image : "x y zoom" (x, y en % ; zoom de 0.3 à 3) -----
+// zoom >= 1 : l'image remplit le cadre (on choisit la partie visible)
+// zoom <  1 : l'image entière est réduite sur fond blanc (on la déplace dans le cadre)
+const ZOOM_MIN = 0.3
 function lireCadrage(txt) {
   const [x, y, z] = String(txt || '').split(' ').map(Number)
   const ok = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def)
-  return { x: ok(x, 0, 100, 50), y: ok(y, 0, 100, 50), z: ok(z, 1, 3, 1) }
+  return { x: ok(x, 0, 100, 50), y: ok(y, 0, 100, 50), z: ok(z, ZOOM_MIN, 3, 1) }
 }
 function ecrireCadrage({ x, y, z }) {
-  if (Math.round(x) === 50 && Math.round(y) === 50 && z < 1.01) return ''   // cadrage par défaut : on n'enregistre rien
+  if (Math.round(x) === 50 && Math.round(y) === 50 && Math.abs(z - 1) < 0.01) return ''   // cadrage par défaut : on n'enregistre rien
   return `${Math.round(x)} ${Math.round(y)} ${z.toFixed(2)}`
 }
 function appliquerCadrage(img, cadrage) {
   const { x, y, z } = typeof cadrage === 'string' ? lireCadrage(cadrage) : cadrage
-  img.style.objectPosition = `${x}% ${y}%`
-  img.style.transformOrigin = `${x}% ${y}%`
-  img.style.transform = z > 1 ? `scale(${z})` : ''
+  if (z >= 1) {
+    img.style.objectFit = 'cover'
+    img.style.objectPosition = `${x}% ${y}%`
+    img.style.transformOrigin = `${x}% ${y}%`
+    img.style.transform = z > 1 ? `scale(${z})` : ''
+  } else {
+    img.style.objectFit = 'contain'
+    img.style.objectPosition = '50% 50%'
+    img.style.transformOrigin = '50% 50%'
+    img.style.transform = `translate(${x - 50}%, ${y - 50}%) scale(${z})`
+  }
 }
 
 // ----- Vue détaillée d'un cadeau -----
@@ -541,7 +552,13 @@ function majCadrage() {
 }
 
 $('#ajout-image').addEventListener('input', majCadrage)
-$('#zoom').addEventListener('input', (e) => { cadrage.z = Number(e.target.value); majCadrage() })
+function changerZoom(z) {
+  z = Math.min(3, Math.max(ZOOM_MIN, z))
+  if ((cadrage.z >= 1) !== (z >= 1)) { cadrage.x = 50; cadrage.y = 50 }   // changement de mode : on recentre
+  cadrage.z = z
+  majCadrage()
+}
+$('#zoom').addEventListener('input', (e) => changerZoom(Number(e.target.value)))
 $('#cadrage-reset').onclick = () => { cadrage = { x: 50, y: 50, z: 1 }; majCadrage() }
 
 // Glisser l'image dans le cadre (souris et doigt)
@@ -556,10 +573,18 @@ $('#cadrage-reset').onclick = () => { cadrage = { x: 50, y: 50, z: 1 }; majCadra
   cadreEd.addEventListener('pointermove', (e) => {
     if (!depart) return
     const r = cadreEd.getBoundingClientRect()
-    // glisser vers la droite montre la partie gauche de l'image : x diminue
-    const k = 100 / cadrage.z
-    cadrage.x = Math.min(100, Math.max(0, depart.x - (e.clientX - depart.px) / r.width * k * 1.5))
-    cadrage.y = Math.min(100, Math.max(0, depart.y - (e.clientY - depart.py) / r.height * k * 1.5))
+    const dx = (e.clientX - depart.px) / r.width * 100
+    const dy = (e.clientY - depart.py) / r.height * 100
+    if (cadrage.z >= 1) {
+      // image qui remplit le cadre : glisser vers la droite montre la partie gauche (x diminue)
+      const k = 1.5 / cadrage.z
+      cadrage.x = Math.min(100, Math.max(0, depart.x - dx * k))
+      cadrage.y = Math.min(100, Math.max(0, depart.y - dy * k))
+    } else {
+      // image réduite : elle suit le doigt / la souris
+      cadrage.x = Math.min(100, Math.max(0, depart.x + dx))
+      cadrage.y = Math.min(100, Math.max(0, depart.y + dy))
+    }
     appliquerCadrage($('#cadre-img'), cadrage)
   })
   const fin = () => { depart = null; cadreEd.classList.remove('saisi') }
@@ -568,8 +593,7 @@ $('#cadrage-reset').onclick = () => { cadrage = { x: 50, y: 50, z: 1 }; majCadra
   // molette = zoom
   cadreEd.addEventListener('wheel', (e) => {
     e.preventDefault()
-    cadrage.z = Math.min(3, Math.max(1, cadrage.z - e.deltaY * 0.002))
-    majCadrage()
+    changerZoom(cadrage.z - e.deltaY * 0.002)
   }, { passive: false })
 }
 

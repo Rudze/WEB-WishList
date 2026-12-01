@@ -26,7 +26,7 @@ const MAX_IMAGE = 3_000_000   // ~2,2 Mo une fois décodée
 
 const texte = (v, max) => typeof v === 'string' && v.trim() && v.length <= max && !CTRL.test(v)
 const optionnel = (v, re) => v === undefined || v === '' || (typeof v === 'string' && re.test(v))
-const CADRAGE = /^\d{1,3} \d{1,3} [1-3](\.\d{1,2})?$/   // "x y zoom"
+const CADRAGE = /^\d{1,3} \d{1,3} [0-3](\.\d{1,2})?$/   // "x y zoom"
 const IMAGE_LOCALE = (liste) => new RegExp(`^images/${liste}/[A-Za-z0-9_-]{1,80}\\.(jpg|jpeg|png|webp|gif)$`)
 const texteOpt = (v, max) => v === undefined || v === '' || texte(v, max)
 

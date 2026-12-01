@@ -296,7 +296,7 @@ h2::after {
   aspect-ratio: 4 / 3;
   border-radius: 14px;
   overflow: hidden;
-  background: var(--creme-2);
+  background: #fff;   /* fond blanc visible quand l'image est réduite */
 }
 .cadre img {
   display: block;
