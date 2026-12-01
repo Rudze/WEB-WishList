@@ -22,7 +22,7 @@
   reserve: false
 - nom: Lunette de running
   titre2: Decathlon
-  reserve: false
+  reserve: true
 - nom: Gant de running
   titre2: Taille S
   reserve: false
