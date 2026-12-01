@@ -1,3 +1,9 @@
+## [1.1.7](https://github.com/Rudze/WEB-WishList/compare/v1.1.6...v1.1.7) (2026-12-01)
+
+### Bug Fixes
+
+* liens longs acceptés, glisser-déposer d'image fiabilisé et messages d'erreur détaillés ([8bd5bc2](https://github.com/Rudze/WEB-WishList/commit/8bd5bc24caa260513772bcb16281327230c4af6b))
+
 ## [1.1.6](https://github.com/Rudze/WEB-WishList/compare/v1.1.5...v1.1.6) (2026-11-30)
 
 ### Bug Fixes
