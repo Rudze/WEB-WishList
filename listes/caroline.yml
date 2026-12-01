@@ -25,7 +25,7 @@
   reserve: true
 - nom: Gant de running
   titre2: Taille S
-  reserve: false
+  reserve: true
 - nom: OpenFit Air 2
   titre2: shokz
   titre3: Couleur blanc
