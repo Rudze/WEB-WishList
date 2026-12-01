@@ -1,3 +1,9 @@
+## [1.1.12](https://github.com/Rudze/WEB-WishList/compare/v1.1.11...v1.1.12) (2026-12-01)
+
+### Bug Fixes
+
+* dézoom des images jusqu'à 30 % sur fond blanc ([3e09ec9](https://github.com/Rudze/WEB-WishList/commit/3e09ec9d3f3116d2e0bff4eead7563ae7d0ce55d))
+
 ## [1.1.11](https://github.com/Rudze/WEB-WishList/compare/v1.1.10...v1.1.11) (2026-12-01)
 
 ### Bug Fixes
