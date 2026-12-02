@@ -8,8 +8,9 @@
   titre2: Collection Legacy
   titre3: Taille M
   lien: https://sbdapparel.fr/products/legacy-kreuzhebesocken?variant=68454081790173
-  reserve: false
+  reserve: true
   image: images/rudy/1796158180127-8ce65f19.jpg
+  jeton: 329f0e1a1af69a11faa19c4cf1ec1d39b3373d8851cea5e8b664531cca3248ea
 - nom: Shampoing Carrosserie
   titre2: SHINE
   reserve: false
