@@ -68,8 +68,9 @@
   image: images/rudy/1796158535144-b2bc3dec.jpg
 - nom: Sac GTI
   titre2: Vinted
-  reserve: false
+  reserve: true
   image: images/rudy/1796158639785-ba26778a.jpg
+  jeton: 8949d2a8faff67dadca0082c727c986a1738560fe9014bea06b9f45f6fc40657
 - nom: Souris
   reserve: false
   lien: https://www.amazon.fr/UGREEN-Bluetooth-Silencieuse-Ergonomique-Compatible/dp/B0F5HJTDGW/ref=ast_sto_dp_puis
