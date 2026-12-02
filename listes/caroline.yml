@@ -63,7 +63,8 @@
   image: images/caroline/1796196221301-7d500e03.jpg
   cadrage: 50 50 1.04
 - nom: Sac isotherme
-  reserve: false
+  reserve: true
   lien: https://www.amazon.fr/WYSUMMER-isolant-r%C3%A9frig%C3%A9r%C3%A9-velours-rangement/dp/B0F62G75SS/ref=mp_s_a_1_21?dib=eyJ2IjoiMSJ9.iGlo1P6Dr4t8jOQkbvH7ozmjDf9qdDmlNh3U2Jh1Vwj8ik4c7s2XI5GuTff_tmm0HWxsatyNcRnoSsBN75mByYtJwPDIpQqbOaGbVsVZZDiqOEr9bUMn4JAvnTZnY_HgW_q54E7Gcr1n6y0I0nUt_R1lSrQuoZ7UjzFjIu2OWGKdaXIGKG3OSAqLXgPifKUalH_7Kill-8PTaT2rwvhUGg.Ro2NvKtI_rn2V_0m3dH81WxUvq0SINwNMoiHzlkCES0&dib_tag=se&keywords=sac%2Bisotherme%2Brepas%2Bfemme&qid=1796195545&sr=8-21&xpid=Wa8xcReuI5suf&th=1&psc=1
   image: images/caroline/1796195910590-78f9b817.jpg
   cadrage: 96 32 1.00
+  jeton: 7c203518ded28c84bb94198ee9c0699cae043eb6a540f3adb5023bab6ad7a409
