@@ -64,9 +64,10 @@
 - nom: Coque Quak lock
   titre2: iPhone 15 pro
   titre3: Couleur noire
-  reserve: false
+  reserve: true
   lien: https://www.amazon.fr/Quad-Lock-Coque-pour-iPhone/dp/B0CJ2NSS87/ref=asc_df_B0CJ2NSS87?mcid=c13ee3c2d0593fbcbfc172542b2366be&tag=googshopfr-21&linkCode=df0&hvadid=701626141858&hvpos=&hvnetw=g&hvrand=14239825426558086055&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9055400&hvtargid=pla-2228331724215&hvcampaign=21355012314&hvocijid=14239825426558086055-B0CJ2NSS87-&hvexpln=0&th=1
   image: images/rudy/1796158535144-b2bc3dec.jpg
+  jeton: 826010a13f799f5c80d1bad92c117369b8b0dd64a09d5f8be2ba64bc74e8bcbc
 - nom: Sac GTI
   titre2: Vinted
   reserve: true
