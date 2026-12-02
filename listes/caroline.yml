@@ -3,9 +3,10 @@
   reserve: false
 - nom: Collier Alys
   lien: https://www.lappartdechloe.com/products/collier-alys?_pos=4&_sid=13309a11d&_ss=r
-  reserve: false
+  reserve: true
   titre2: L’appart de Chloé
   image: images/caroline/1796159316851-b49d123e.jpg
+  jeton: 1ef2bf0ab8bd1f0b91c23545a042e916feea41f9d634bb2ba326a44f8f99d4db
 - nom: Chemise bleu ciel
   reserve: false
   titre2: Un peu cintrée
