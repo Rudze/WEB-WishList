@@ -48,7 +48,8 @@
   image: images/caroline/1796159546459-3d2c642d.jpg
 - nom: Bougies Parfumée
   image: images/caroline/1796163566764-42b00227.jpg
-  reserve: false
+  reserve: true
+  jeton: 31ae2e49fc54649ad7469f38cf34daa381d99512f4c33a091bf5b108021f31db
 - nom: Mascara intense
   reserve: false
   titre2: Yves rocher
