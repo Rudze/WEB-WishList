@@ -1,9 +1,10 @@
 - nom: ColorCluster
   titre2: Rouge
   titre3: "2020"
-  reserve: false
+  reserve: true
   lien: https://colorclusterz.com/collections/frontpage/products/fz-mt07-blue-colorcluster?variant=29003264426018
   image: images/rudy/1796158098273-9d52155f.jpg
+  jeton: 5cbb64e1c4fc6bb7e1a2cc1aba1801c9ea2e74eb5922ced18a2fd48e1e66f8be
 - nom: Chaussettes SBD
   titre2: Collection Legacy
   titre3: Taille M
