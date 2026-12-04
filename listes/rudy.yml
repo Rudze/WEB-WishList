@@ -103,7 +103,8 @@
   lien: https://amzn.eu/d/08XzIaSN
   image: images/rudy/1796165687954-04321fec.jpg
   cadrage: 60 54 1.01
-  reserve: false
+  reserve: true
+  jeton: b176ab0afad4b77ea98d8e1652fc892f09e3ef52d994dee2b80a77fab96805dc
 - nom: Blouson Ixon
   titre2: Couleur noire
   titre3: Taille M
