@@ -8,11 +8,12 @@
   image: images/caroline/1796159316851-b49d123e.jpg
   jeton: 1ef2bf0ab8bd1f0b91c23545a042e916feea41f9d634bb2ba326a44f8f99d4db
 - nom: Chemise bleu ciel
-  reserve: false
+  reserve: true
   titre2: Un peu cintrée
   titre3: Taille S
   image: images/caroline/1796160625551-e09e9680.jpg
   cadrage: 46 0 1.00
+  jeton: 4207a6432c4e44147fe14d2fd767ccc3e01f1e172e609461ab67eb82e79edaf3
 - nom: Puy du fou
   reserve: true
   image: images/caroline/1796159389000-029f328d.jpg
