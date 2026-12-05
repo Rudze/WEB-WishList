@@ -14,10 +14,9 @@
   jeton: 329f0e1a1af69a11faa19c4cf1ec1d39b3373d8851cea5e8b664531cca3248ea
 - nom: Shampoing Carrosserie
   titre2: SHINE
-  reserve: true
+  reserve: false
   image: images/rudy/1796158239315-11dadf63.jpg
   lien: https://www.amazon.fr/-/en/SHINE-Body-shampoo-cleans-bodywork/dp/B0BDM8BC31/ref=sr_1_1?crid=I7HYQRS8O2CM&dib=eyJ2IjoiMSJ9.k8-Q8xJw2Zr96gIDt-QX87wCNQve5duh1A2y3cTCbeyOp9BdxhaSlFFj9fnOX1hPDxCmfwCnaa-ePfJl_v0H8Lh1IyezfAAJtcml1ahSNs96HQUJ6atJqr_azv6KotQxS2rcF5N8JKWWXPBk8VMPVFnig9xxiQ5yUVYjMvme7w7TU_MUZHDX6Erh2UEnSS6UbPMPanAw_7ST8HewwDEjY0yktHgZb8272OV5ASCdL7i2vp2DuvvhAaeLZTjkT6tKWMhWv5KEJ6QHnN6w9Bbw7YKPLB199WPYjpzKG9dyhhk.Qbljr1TIlQr9ZkCxIeKKMKbbxcGW7FZoykejfjAHZyA&dib_tag=se&keywords=shine+Shampoing+Carrosserie&qid=1795024939&sprefix=shine+shampoing+carrosserie%2Caps%2C166&sr=8-1
-  jeton: 3a8b89845b9a9687f3806f9b430a7b83a4a2011347b9e9c1a310c557bd134eac
 - nom: Balance
   titre2: TANITA HD-386
   reserve: false
