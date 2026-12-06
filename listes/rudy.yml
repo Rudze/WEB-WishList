@@ -93,8 +93,9 @@
   titre2: Couleur noire
   lien: https://www.thenorthface.com/fr-fr/p/sacs-and-equipement-211747/base-camp-fuse-box-NF0A3KVR?color=4HF&size=OS
   image: images/rudy/1796163933669-2d7cd14d.jpg
-  reserve: false
+  reserve: true
   cadrage: 0 50 1.00
+  jeton: 4e15dcbf1473bd6dedecaf57d6ab3e9b37ad1df64fda845fa38a0d129ea1a6b3
 - nom: Gants Copper
   titre2: Couleur rouge
   lien: https://fr.alpinestars.com/products/copper-gloves-black-red-fluorescent
