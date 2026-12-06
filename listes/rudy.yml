@@ -45,9 +45,10 @@
   image: images/rudy/1796158799824-89fd18a8.jpg
   jeton: 5b33c26080ca06277c3ca50e1704d95ad918d4557fc42db3391daffe0a6cbcf4
 - nom: Chiffon microfibre
-  reserve: false
+  reserve: true
   lien: https://www.amazon.fr/dp/B09JSG21L6?ref=cm_sw_r_cso_cp_apin_dp_92NRPGC54KWVWPJ10FKY&ref_=cm_sw_r_cso_cp_apin_dp_92NRPGC54KWVWPJ10FKY&social_share=cm_sw_r_cso_cp_apin_dp_92NRPGC54KWVWPJ10FKY&th=1
   image: images/rudy/1796158883669-5516ccf7.jpg
+  jeton: 1a40b1c9ea5f4eadc621af24c6f22069eb0c5fccfd072eb89840cd8c811c21e2
 - nom: Tee- shirt silentworker
   titre2: Comp tee vengeance
   titre3: Taille S
