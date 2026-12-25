@@ -25,10 +25,11 @@
   image: images/caroline/1796159432417-a118fa19.jpg
 - nom: Verni semi-permanent
   titre2: Andreia
-  reserve: false
+  reserve: true
   titre3: T06, MZ1,G46,203 G29, 223
   lien: https://andreiaprofessional.com/fr/collections/gel-polishes
   image: images/caroline/1796159502730-b9ca5056.jpg
+  jeton: 33ce6c4e4d11bfffecc68cd4b5a88c932cf27526c18f07ad4458961d0895d2d4
 - nom: Carte cadeaux
   titre2: Mango, Zara
   reserve: false
