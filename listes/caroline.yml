@@ -45,9 +45,10 @@
 - nom: OpenFit Air 2
   titre2: shokz
   titre3: Couleur blanc
-  reserve: false
+  reserve: true
   lien: https://fr.shokz.com/products/openfit-air-2?variant=57761999257982
   image: images/caroline/1796159546459-3d2c642d.jpg
+  jeton: 3c4fa0bd40fdf046d6feb71e64930dd14f378662648743b5951afb6a9a5aa1d7
 - nom: Bougies Parfumée
   image: images/caroline/1796163566764-42b00227.jpg
   reserve: true
