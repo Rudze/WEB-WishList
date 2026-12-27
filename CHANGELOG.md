@@ -1,3 +1,9 @@
+## [1.1.15](https://github.com/Rudze/WEB-WishList/compare/v1.1.14...v1.1.15) (2026-12-27)
+
+### Bug Fixes
+
+* retrait de l'en-tête du panneau (titre, icône et pastille Wishlist) ([2a746ac](https://github.com/Rudze/WEB-WishList/commit/2a746acc5378ef56fbdac6e7034718a7c80edb99))
+
 ## [1.1.14](https://github.com/Rudze/WEB-WishList/compare/v1.1.13...v1.1.14) (2026-12-27)
 
 ### Bug Fixes
