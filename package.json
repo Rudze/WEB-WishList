@@ -1,0 +1,16 @@
+{
+  "name": "wishlist",
+  "private": true,
+  "description": "Christmas gift lists with anonymous reservation (Express + PostgreSQL)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "import": "node server/import.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}

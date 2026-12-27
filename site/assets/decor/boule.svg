@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 266">
+  <!-- Boule de Noël suspendue : ficelle de 200 unités, la partie visible se règle en CSS -->
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#c8202f"/><stop offset="1" stop-color="#7d0f19"/></radialGradient>
+    <linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#b8871a"/><stop offset=".5" stop-color="#f6d36b"/><stop offset="1" stop-color="#b8871a"/></linearGradient>
+  </defs>
+  <line x1="30" y1="0" x2="30" y2="200" stroke="#f3e6bf" stroke-width="1.5"/>
+  <rect x="23" y="196" width="14" height="10" rx="2" fill="url(#o)"/>
+  <circle cx="30" cy="236" r="28" fill="url(#b)"/>
+  <path d="M6 232 Q30 244 54 232" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/>
+  <ellipse cx="20" cy="224" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 224)"/>
+</svg>

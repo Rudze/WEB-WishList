@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2f7d4f">
-  <title>🎄 Listes de Noël</title>
+  <meta name="theme-color" content="#121212">
+  <title>🎁 Listes de cadeaux</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Décor de Noël -->
+  <!-- Décor du thème de Noël, fixe derrière la page (guirlande, étoiles et neige ajoutées par js/decor.js) -->
   <div class="decor" id="decor" aria-hidden="true">
-    <svg width="0" height="0" style="position:absolute"><defs><radialGradient id="g-boule" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#c8202f"/><stop offset="1" stop-color="#7d0f19"/></radialGradient><linearGradient id="g-or" x1="0" x2="1"><stop offset="0" stop-color="#b8871a"/><stop offset=".5" stop-color="#f6d36b"/><stop offset="1" stop-color="#b8871a"/></linearGradient><radialGradient id="g-pin" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#b07a45"/><stop offset="1" stop-color="#6b3f1b"/></radialGradient></defs></svg>
-    <svg class="boule boule-1" viewBox="0 0 60 160" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="90" stroke="#f3e6bf" stroke-width="1.5"/><rect x="23" y="86" width="14" height="10" rx="2" fill="url(#g-or)"/><circle cx="30" cy="126" r="28" fill="url(#g-boule)"/><path d="M6 122 Q30 134 54 122" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="20" cy="114" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 114)"/></svg>
-    <svg class="boule boule-2" viewBox="0 0 60 210" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="140" stroke="#f3e6bf" stroke-width="1.5"/><rect x="23" y="136" width="14" height="10" rx="2" fill="url(#g-or)"/><circle cx="30" cy="176" r="28" fill="url(#g-boule)"/><path d="M6 172 Q30 184 54 172" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="20" cy="164" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 164)"/></svg>
-    <svg class="boule boule-3" viewBox="0 0 60 130" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="60" stroke="#f3e6bf" stroke-width="1.5"/><rect x="23" y="56" width="14" height="10" rx="2" fill="url(#g-or)"/><circle cx="30" cy="96" r="28" fill="url(#g-boule)"/><path d="M6 92 Q30 104 54 92" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="20" cy="84" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 84)"/></svg>
-    <svg class="boule boule-4" viewBox="0 0 60 240" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="170" stroke="#f3e6bf" stroke-width="1.5"/><rect x="23" y="166" width="14" height="10" rx="2" fill="url(#g-or)"/><circle cx="30" cy="206" r="28" fill="url(#g-boule)"/><path d="M6 202 Q30 214 54 202" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="20" cy="194" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 194)"/></svg>
-    <svg class="boule boule-5" viewBox="0 0 60 110" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="40" stroke="#f3e6bf" stroke-width="1.5"/><rect x="23" y="36" width="14" height="10" rx="2" fill="url(#g-or)"/><circle cx="30" cy="76" r="28" fill="url(#g-boule)"/><path d="M6 72 Q30 84 54 72" stroke="#f3d27a" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="20" cy="64" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(35 20 64)"/></svg>
-    <svg class="pomme pomme-1" viewBox="0 0 60 95" aria-hidden="true"><ellipse cx="35.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="49.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="10.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><path d="M30 0 V10" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/></svg>
-    <svg class="pomme pomme-2" viewBox="0 0 60 95" aria-hidden="true"><ellipse cx="35.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="49.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="10.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><path d="M30 0 V10" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/></svg>
-    <svg class="pomme pomme-3" viewBox="0 0 60 95" aria-hidden="true"><ellipse cx="35.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="49.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="10.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><path d="M30 0 V10" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/></svg>
-    <svg class="pomme pomme-4" viewBox="0 0 60 95" aria-hidden="true"><ellipse cx="35.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="49.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="10.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><path d="M30 0 V10" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/></svg>
-    <svg class="pomme pomme-5" viewBox="0 0 60 95" aria-hidden="true"><ellipse cx="35.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="80.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="71.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="63.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="54.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="49.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="10.5" cy="46.0" rx="10.9" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="39.2" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="20.8" cy="37.5" rx="10.3" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="45.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="14.5" cy="29.0" rx="8.7" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.4" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="24.6" cy="20.5" rx="6.1" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="35.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="30.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><ellipse cx="25.0" cy="12.0" rx="5.0" ry="7" fill="url(#g-pin)" stroke="#4a2c12" stroke-width="1"/><path d="M30 0 V10" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/></svg>
+    <img class="boule boule-1" src="assets/decor/boule.svg" alt="">
+    <img class="boule boule-2" src="assets/decor/boule.svg" alt="">
+    <img class="boule boule-3" src="assets/decor/boule.svg" alt="">
+    <img class="boule boule-4" src="assets/decor/boule.svg" alt="">
+    <img class="boule boule-5" src="assets/decor/boule.svg" alt="">
+    <img class="pomme pomme-1" src="assets/decor/pomme-de-pin.svg" alt="">
+    <img class="pomme pomme-2" src="assets/decor/pomme-de-pin.svg" alt="">
+    <img class="pomme pomme-3" src="assets/decor/pomme-de-pin.svg" alt="">
+    <img class="pomme pomme-4" src="assets/decor/pomme-de-pin.svg" alt="">
+    <img class="pomme pomme-5" src="assets/decor/pomme-de-pin.svg" alt="">
+    <div id="decor-anime"></div>
   </div>
 
-  <!-- Sol enneigé : sapins + Père Noël qui marche de gauche à droite -->
+  <!-- Thème de Noël : sol enneigé, sapins + Père Noël qui marche de gauche à droite -->
   <div class="sol" aria-hidden="true">
     <img class="sapin sapin-1" src="assets/decor/sapin.svg" alt="">
     <img class="sapin sapin-2" src="assets/decor/sapin.svg" alt="">
@@ -39,9 +39,9 @@
     <!-- Barre de gauche : navigation entre les personnes -->
     <aside class="sidebar">
       <div class="sidebar-info">
-        <figure class="avatar-box" aria-hidden="true">🎄</figure>
+        <figure class="avatar-box" id="avatar-site" aria-hidden="true">🎁</figure>
         <div class="info-content">
-          <h1 class="nom-site">Listes de Noël</h1>
+          <h1 class="nom-site" id="nom-site">Listes de cadeaux</h1>
           <p class="pastille">🎁 Wishlist</p>
         </div>
       </div>
@@ -52,18 +52,22 @@
       <nav id="nav" class="personnes"></nav>
 
       <button type="button" id="lien-admin" class="principal btn-connexion">🔑 Se connecter</button>
+      <button type="button" id="btn-reglages" class="secondaire btn-reglages" hidden>⚙️ Réglages</button>
 
       <div class="separator"></div>
 
-      <p class="sidebar-bas">
-        Fait avec ❤️
-      </p>
+      <p class="sidebar-bas">Fait avec ❤️</p>
     </aside>
 
     <!-- Grand bloc : la liste des cadeaux -->
     <main class="contenu">
       <h2 id="titre"></h2>
       <p id="info" class="info"></p>
+      <label class="interrupteur">
+        <input type="checkbox" id="voir-reservees">
+        <span class="glissiere" aria-hidden="true"></span>
+        Afficher les cadeaux déjà réservés <span id="compte-reservees" class="compte"></span>
+      </label>
       <div id="barre-admin" class="barre-admin" hidden>
         <button type="button" id="btn-ajouter" class="principal">➕ Ajouter un cadeau</button>
       </div>
@@ -88,14 +92,35 @@
   <dialog id="modal-connexion">
     <form method="dialog" id="form-connexion">
       <h3>🔑 Se connecter</h3>
+      <label for="identifiant">Identifiant</label>
+      <input id="identifiant" required autocomplete="username" autocapitalize="none" spellcheck="false">
       <label for="mdp">Mot de passe</label>
       <input id="mdp" type="password" required autocomplete="current-password">
-      <p id="erreur-connexion" class="erreur" hidden>Mot de passe incorrect</p>
+      <p id="erreur-connexion" class="erreur" hidden>Identifiant ou mot de passe incorrect</p>
       <div class="actions">
         <button type="button" class="secondaire" data-fermer>Annuler</button>
         <button type="submit" class="principal">Valider</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Réglages (admin) : thème du site et listes -->
+  <dialog id="modal-reglages">
+    <h3>⚙️ Réglages</h3>
+    <p class="titre-section">Thème du site (pour tout le monde)</p>
+    <div class="choix-theme">
+      <label><input type="radio" name="theme" value="normal"><span>✨ Normal</span></label>
+      <label><input type="radio" name="theme" value="noel"><span>🎄 Noël</span></label>
+    </div>
+    <p class="titre-section">Listes</p>
+    <ul id="reglages-listes" class="reglages-listes"></ul>
+    <form id="form-liste" class="form-liste">
+      <input id="nouvelle-liste" required maxlength="30" pattern="[A-Za-z0-9_-]+" placeholder="Prénom (sans accent)" aria-label="Prénom de la nouvelle liste">
+      <button type="submit" class="principal">➕ Créer</button>
+    </form>
+    <div class="actions">
+      <button type="button" class="secondaire" data-fermer>Fermer</button>
+    </div>
   </dialog>
 
   <!-- Ajout d'un cadeau -->
@@ -114,7 +139,6 @@
       <label>Image (optionnel)</label>
       <div id="depot" class="depot" tabindex="0">
         <input id="ajout-fichier" type="file" accept="image/*" hidden>
-        <img id="apercu" alt="" hidden>
         <span id="depot-texte">📁 Dépose une image ici ou clique pour choisir</span>
         <button type="button" id="retirer-image" class="retirer" hidden>✕</button>
       </div>
@@ -156,7 +180,6 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

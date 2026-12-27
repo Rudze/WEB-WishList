@@ -1,10 +1,13 @@
 name: pages
 
+# Le site est maintenant hébergé sur le serveur (https://wishlist.rudydavid.fr).
+# GitHub Pages ne sert plus qu'une page de redirection pour les anciens liens.
+
 on:
   push:
     branches: [main]
+    paths: [.github/workflows/pages.yml]
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
@@ -19,23 +22,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main   # important quand appelé après une réservation : on veut le dernier commit
-
-      - name: Build du site
+      - name: Page de redirection
         run: |
-          mkdir -p public/listes
-          cp -r site/* public/
-          [ -d images ] && cp -r images public/ || true
-          for f in listes/*.yml; do
-            [ -e "$f" ] || continue
-            n=$(basename "$f" .yml)
-            yq -o=json '. // []' "$f" > "public/listes/$n.json"
-          done
-          ls public/listes/*.json 2>/dev/null | xargs -r -n1 basename | sed 's/\.json$//' | jq -R . | jq -s . > /tmp/index.json
-          mv /tmp/index.json public/listes/index.json
-          cat public/listes/index.json
+          mkdir -p public
+          cat > public/index.html <<'HTML'
+          <!doctype html>
+          <html lang="fr">
+          <head>
+            <meta charset="utf-8">
+            <title>Listes de cadeaux</title>
+            <meta http-equiv="refresh" content="0; url=https://wishlist.rudydavid.fr/">
+            <script>location.replace('https://wishlist.rudydavid.fr/' + location.hash)</script>
+          </head>
+          <body><p>Le site a déménagé : <a href="https://wishlist.rudydavid.fr/">wishlist.rudydavid.fr</a></p></body>
+          </html>
+          HTML
+          cp public/index.html public/404.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
