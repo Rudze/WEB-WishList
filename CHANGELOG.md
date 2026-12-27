@@ -1,3 +1,9 @@
+## [1.1.16](https://github.com/Rudze/WEB-WishList/compare/v1.1.15...v1.1.16) (2026-12-27)
+
+### Bug Fixes
+
+* chargement plus rapide et compatible anciens téléphones (paquet JS unique, compléments, images en cache Cloudflare, fond allégé sur mobile) ([e77d591](https://github.com/Rudze/WEB-WishList/commit/e77d59111072d530fb9ec373c69ee75a3d2ac04a))
+
 ## [1.1.15](https://github.com/Rudze/WEB-WishList/compare/v1.1.14...v1.1.15) (2026-12-27)
 
 ### Bug Fixes
