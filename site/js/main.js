@@ -24,6 +24,13 @@ function appliquerTheme(theme) {
   majDecor(etat.theme)
 }
 
+// Fond animé du thème normal : la grille de points s'éclaire autour de la souris
+const bgFx = $('#bg-fx')
+addEventListener('pointermove', (e) => {
+  bgFx.style.setProperty('--mx', `${e.clientX}px`)
+  bgFx.style.setProperty('--my', `${e.clientY}px`)
+})
+
 // ===== Listes =====
 
 async function init() {

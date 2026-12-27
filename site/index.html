@@ -11,6 +11,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Fond animé du thème normal (repris de WEB-Template) : halos + grille de points éclairée par la souris -->
+  <div class="bg-fx" id="bg-fx" aria-hidden="true">
+    <span class="bg-blob bg-blob-1"></span>
+    <span class="bg-blob bg-blob-2"></span>
+    <span class="bg-blob bg-blob-3"></span>
+    <div class="bg-dots"></div>
+    <div class="bg-dots bg-dots-lit"></div>
+  </div>
+
   <!-- Décor du thème de Noël, fixe derrière la page (guirlande, étoiles et neige ajoutées par js/decor.js) -->
   <div class="decor" id="decor" aria-hidden="true">
     <img class="boule boule-1" src="assets/decor/boule.svg" alt="">
@@ -54,9 +63,6 @@
       <button type="button" id="lien-admin" class="principal btn-connexion">🔑 Se connecter</button>
       <button type="button" id="btn-reglages" class="secondaire btn-reglages" hidden>⚙️ Réglages</button>
 
-      <div class="separator"></div>
-
-      <p class="sidebar-bas">Fait avec ❤️</p>
     </aside>
 
     <!-- Grand bloc : la liste des cadeaux -->
