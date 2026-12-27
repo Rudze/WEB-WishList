@@ -1,3 +1,9 @@
+## [1.1.14](https://github.com/Rudze/WEB-WishList/compare/v1.1.13...v1.1.14) (2026-12-27)
+
+### Bug Fixes
+
+* thème normal fidèle au template (fond animé, boxes, cartes, boutons) et retrait du « Fait avec ❤️ » ([7bed2e2](https://github.com/Rudze/WEB-WishList/commit/7bed2e21d19aef1049b7ed4d340d009c4bc5c43d))
+
 ## [1.1.13](https://github.com/Rudze/WEB-WishList/compare/v1.1.12...v1.1.13) (2026-12-27)
 
 ### Bug Fixes
