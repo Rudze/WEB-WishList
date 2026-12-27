@@ -90,7 +90,7 @@ button:disabled { cursor: progress; }
     margin: 60px auto;
     padding: 0 12px 70px;
   }
-  .sidebar { position: sticky; top: 60px; flex-shrink: 0; width: 280px; margin-bottom: 0; padding-top: 50px; }
+  .sidebar { position: sticky; top: 60px; flex-shrink: 0; width: 280px; margin-bottom: 0; }
   .sidebar-info { flex-direction: column; text-align: center; }
   .avatar-box { width: 130px; height: 130px; border-radius: 36px; font-size: 64px; }
   .nom-site { font-size: 22px; }

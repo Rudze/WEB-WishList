@@ -9,8 +9,8 @@ import { majDecor } from './decor.js'
 // ===== Thème =====
 
 const TEXTES_THEME = {
-  normal: { titre: 'Listes de cadeaux', icone: '🎁', onglet: '🎁 Listes de cadeaux', couleur: '#121212' },
-  noel: { titre: 'Listes de Noël', icone: '🎄', onglet: '🎄 Listes de Noël', couleur: '#2f7d4f' },
+  normal: { onglet: '🎁 Listes de cadeaux', couleur: '#121212' },
+  noel: { onglet: '🎄 Listes de Noël', couleur: '#2f7d4f' },
 }
 
 function appliquerTheme(theme) {
@@ -18,8 +18,6 @@ function appliquerTheme(theme) {
   const t = TEXTES_THEME[etat.theme]
   document.documentElement.dataset.theme = etat.theme
   document.title = t.onglet
-  $('#nom-site').textContent = t.titre
-  $('#avatar-site').textContent = t.icone
   $('meta[name="theme-color"]').content = t.couleur
   majDecor(etat.theme)
 }
