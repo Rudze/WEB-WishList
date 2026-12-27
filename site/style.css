@@ -923,3 +923,9 @@ dialog.detail { width: min(94vw, 760px); padding: 0; overflow: hidden; }
 [data-theme="normal"] .detail-titre2 { color: var(--text); }
 [data-theme="normal"] .toast { border-color: var(--border); border-left-color: var(--accent); color: var(--text-strong); background: var(--bg-box-2); }
 [data-theme="normal"] .toast.erreur-toast { border-left-color: hsl(0, 75%, 60%); }
+
+/* Téléphones et tablettes (pas de souris) : fond allégé, sans gros flous animés ni points éclairés */
+@media (hover: none), (max-width: 768px) {
+  .bg-blob { filter: blur(60px); animation: none; }
+  .bg-blob-3, .bg-dots-lit { display: none; }
+}

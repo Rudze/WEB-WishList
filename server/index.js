@@ -2,7 +2,7 @@
 import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 import path from 'node:path'
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile, readdir, access } from 'node:fs/promises'
 import express from 'express'
 import { pool, query, migrate } from './db.js'
 
@@ -29,7 +29,7 @@ const route = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).ca
 
 const SLUG = /^[a-z0-9_-]{1,30}$/
 const URL_OK = /^https?:\/\/\S{1,2000}$/
-const IMAGE_LOCALE = /^\/api\/images\/(\d{1,9})$/
+const IMAGE_LOCALE = /^\/(?:api\/)?images\/(\d{1,9})(?:\.jpg)?$/
 const CTRL = /[\u0000-\u001f\u007f]/
 const CADRAGE = /^\d{1,3} \d{1,3} [0-3](\.\d{1,2})?$/
 const JETON = /^[A-Za-z0-9-]{20,80}$/
@@ -120,7 +120,8 @@ const cadeauPublic = (g) => ({
   titre2: g.titre2,
   titre3: g.titre3,
   lien: g.lien,
-  image: g.image_id ? `/api/images/${g.image_id}` : g.image_url,
+  // URL en .jpg : Cloudflare met les images en cache (les téléphones ne les téléchargent plus depuis le serveur)
+  image: g.image_id ? `/images/${g.image_id}.jpg` : g.image_url,
   cadrage: g.cadrage,
   reserve: g.reserved,
 })
@@ -208,7 +209,7 @@ app.get('/api/lists/:slug', route(async (req, res) => {
   res.set('Cache-Control', 'no-store').json(rows.map(cadeauPublic))
 }))
 
-app.get('/api/images/:id', route(async (req, res) => {
+app.get(['/api/images/:id', '/images/:id.jpg'], route(async (req, res) => {
   const { rows } = await query('SELECT mime, data FROM images WHERE id = $1', [id(req.params.id)])
   if (!rows[0]) throw new HttpError(404, 'Image introuvable')
   res.set({ 'Content-Type': rows[0].mime, 'Cache-Control': 'public, max-age=31536000, immutable' })
@@ -337,9 +338,13 @@ async function empreinteSite(dossier) {
   return h.digest('hex').slice(0, 10)
 }
 const VERSION = await empreinteSite(SITE_DIR)
+// Paquet unique site/app.js (construit par esbuild dans l'image Docker) s'il existe, sinon les modules
+const PAQUET = await access(path.join(SITE_DIR, 'app.js')).then(() => true, () => false)
 const pageBrute = (await readFile(path.join(SITE_DIR, 'index.html'), 'utf8'))
   .replace('href="style.css"', `href="/v/${VERSION}/style.css"`)
-  .replace('src="js/main.js"', `src="/v/${VERSION}/js/main.js"`)
+  .replace('<script type="module" src="js/main.js"></script>', PAQUET
+    ? `<script defer src="/v/${VERSION}/app.js"></script>`
+    : `<script type="module" src="/v/${VERSION}/js/main.js"></script>`)
 
 app.get(['/', '/index.html'], (_req, res) => {
   res.set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })

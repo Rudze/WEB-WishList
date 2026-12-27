@@ -6,11 +6,18 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "import": "node server/import.js"
+    "import": "node server/import.js",
+    "build": "esbuild build/entry.js --bundle --minify --format=iife --target=es2017,safari12,chrome61,firefox60 --outfile=site/app.js"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "express": "^5.1.0",
     "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "dialog-polyfill": "^0.5.6",
+    "esbuild": "^0.25.0"
   }
 }
