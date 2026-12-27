@@ -1,3 +1,9 @@
+## [1.1.13](https://github.com/Rudze/WEB-WishList/compare/v1.1.12...v1.1.13) (2026-12-27)
+
+### Bug Fixes
+
+* site hébergé sur le serveur avec PostgreSQL, cadeaux réservés masqués et réglages admin (thème normal / Noël) ([941244d](https://github.com/Rudze/WEB-WishList/commit/941244d0afd7fa4ad256f4c68c8c6034d371bd6d))
+
 ## [1.1.12](https://github.com/Rudze/WEB-WishList/compare/v1.1.11...v1.1.12) (2026-12-01)
 
 ### Bug Fixes
